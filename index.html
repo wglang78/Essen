@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Mittagstisch</title>
+<meta name="claude:search" content="Rezept-App mit 50 eiweißreichen vegetarischen und veganen Mittagsgerichten für Familien. Man filtert Gerichte, lässt sich eines vorschlagen, skaliert Portionen und erzeugt eine Einkaufsliste zum Kopieren oder für Bring!. Kochbuch, Essensplaner, Einkaufszettel; beerenrot mit gezeichneten Schüsseln.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1118);--ink:light-dark(#2b1220,#f7eaf0);--mut:light-dark(#6d5562,#c3a9b6);--line:light-dark(#e6d8df,#46303c);--soft:light-dark(#fbeff4,#2c1a24);--beet:#7c1447;--acc:#ffb52e;--link:light-dark(#7c1447,#ff9cc4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.1;margin:0;font-weight:800}
+p{margin:0}button,input,select{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:0;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--soft);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.pri{background:var(--acc);color:#2b1220}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:1160px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--beet);color:#fff}
+nav{display:flex;align-items:center;gap:8px;padding-block:12px}
+nav h1{font-size:21px;margin-right:auto}
+nav button{background:transparent;color:#fff;padding-inline:12px}
+nav button[aria-pressed=true]{background:#ffffff2b}
+nav b{background:var(--acc);color:#2b1220;border-radius:99px;padding:0 8px;margin-left:7px;font-size:14px}
+.heute{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-block:8px 30px;align-items:center;justify-items:center;text-align:center}
+.heute svg{width:min(62vw,270px);height:auto}
+.heute h2{font-size:clamp(30px,5vw,48px);margin-block:4px 8px;text-wrap:balance}
+.heute .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;justify-content:center}
+.heute .row button:last-child{background:#ffffff24;color:#fff}
+@media(min-width:680px){.heute{grid-template-columns:minmax(0,1fr) 300px;text-align:left;justify-items:start;padding-block:20px 40px}.heute svg{order:2;width:300px}.heute .row{justify-content:flex-start}}
+</style>
+<header class="top"><div class="w">
+<nav><h1>Mittagstisch</h1><button id="tabG" aria-pressed="true">Gerichte</button><button id="tabL" aria-pressed="false">Liste<b id="anz" hidden></b></button></nav>
+<section class="heute" id="heute" aria-live="polite"></section>
+</div></header>
+
+<style>
+.fil{display:grid;gap:10px;padding-block:20px 6px}
+.fil input,.fil select{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 13px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:99px;padding:6px 15px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--beet);color:#fff}
+#zahl{color:var(--mut);padding-block:6px 10px}
+#karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 28px;padding-bottom:40px}
+.k{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--line);align-items:center}
+.k>button{background:none;padding:12px 0;border-radius:8px}
+.k .auf{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;text-align:left;font-weight:400;justify-content:start}
+.k svg.b{width:78px;height:78px}.k h3{font-size:18px;margin-bottom:4px}
+.k small,.meta{font-size:14px;color:var(--mut)}
+.k small strong{color:var(--link)}
+.herz svg{width:24px;fill:none;stroke:var(--mut);stroke-width:2}.herz[aria-pressed=true] svg{fill:var(--link);stroke:var(--link)}
+@media(min-width:760px){.fil{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.fil .chips{grid-column:1/-1}}
+</style>
+<main id="vG" class="w">
+<div class="fil">
+<input id="such" type="search" placeholder="Gericht oder Zutat suchen" aria-label="Gericht oder Zutat suchen">
+<div class="duo"><select id="art" aria-label="Art"></select>
+<select id="sort" aria-label="Sortierung"><option value="">Nach Art</option><option value="p">Meistes Eiweiß</option><option value="m">Schnellste zuerst</option><option value="t">Längste Haltbarkeit</option></select></div>
+<div class="chips" id="chips"></div></div>
+<p id="zahl" role="status"></p>
+<div id="karten"></div>
+</main>
+
+<style>
+#vL{padding-block:24px 56px}#vL h2{font-size:32px;margin-bottom:8px}#vL h3{font-size:18px;margin:22px 0 4px}
+.spalten{display:grid;gap:8px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.spalten{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.g{border-top:1px solid var(--line);padding-block:12px}.g .z{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.g .z>strong{flex:1 1 100%}
+.st{display:inline-flex;align-items:center;gap:4px}.st button{width:44px;padding:0;font-size:22px}.st output{min-width:92px;text-align:center;font-weight:700}
+.zz{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
+.zz input{width:22px;height:22px;accent-color:#7c1447;flex:none}.zz span:last-child{margin-left:auto;color:var(--mut);text-align:right}
+.zz:has(input:not(:checked)){color:var(--mut);text-decoration:line-through}
+.akt{display:flex;flex-wrap:wrap;gap:10px;margin-block:18px}
+details{margin-top:22px;background:var(--soft);border-radius:12px;padding:6px 16px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details>:not(summary){margin-bottom:12px}details ol{padding-left:22px}
+details input{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px}
+#kopie{width:100%;min-height:180px;font:16px/1.5 inherit;margin-top:10px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+</style>
+<main id="vL" class="w" hidden></main>
+
+<style>
+dialog{border:0;padding:0;width:min(760px,100%);max-width:100%;height:100%;max-height:100%;margin:auto;background:var(--bg);color:var(--ink);overflow-x:hidden}
+@media(min-width:800px){dialog{height:auto;max-height:92vh;border-radius:20px}}
+dialog::backdrop{background:#1d1118b0}
+.kopf{background:var(--beet);color:#fff;padding:12px 16px 22px;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 14px;align-items:center}
+.kopf button{grid-column:1/-1;justify-self:start;background:#ffffff24;color:#fff}
+.kopf h2{font-size:clamp(25px,5vw,36px);hyphens:auto}.kopf p{font-size:15px;margin-top:8px}.kopf svg{width:104px;height:104px}
+.in{padding:16px}.in h3{font-size:20px;margin:24px 0 8px}
+.in ul{list-style:none;padding:0;margin:0}.in li.i{display:flex;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}.in li.i b{flex:0 0 96px;text-align:right}
+.in ol{padding-left:24px;margin:0}.in ol li{padding:5px 0 5px 4px}.in ol li::marker{font-weight:800;color:var(--link)}
+.leiste{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px}.leiste>*{flex:1 1 170px}
+#toast{position:fixed;left:50%;bottom:84px;translate:-50%;background:#2b1220;color:#fff;border-radius:12px;padding:11px 18px;z-index:9;width:max-content;max-width:90vw;margin:0;border:0;inset-block-start:auto}
+</style>
+<dialog id="dlg" aria-labelledby="dT"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+
+<script>
+const Z={
+nudeln:["Nudeln","Nudeln","g",12.5,"T","#f0cf7a"],
+vknudeln:["Vollkornnudeln","Vollkornnudeln","g",13.5,"T","#c99a5b"],
+linsennudeln:["Rote-Linsen-Nudeln","Rote-Linsen-Nudeln","g",25,"T","#e8834a"],
+lasagne:["Lasagneplatten","Lasagneplatten","g",12.5,"T","#f0cf7a"],
+suppennudeln:["Suppennudeln","Suppennudeln","g",12.5,"T","#f0cf7a"],
+reis:["Reis","Reis","g",7.5,"T","#fbf6e6"],
+bulgur:["Bulgur","Bulgur","g",11,"T","#d9a95c"],
+quinoa:["Quinoa","Quinoa","g",13,"T","#e8d3a2"],
+rotelinsen:["Rote Linsen","Rote Linsen","g",24,"T","#ec7a3a"],
+tellerlinsen:["Tellerlinsen","Tellerlinsen","g",24,"T","#7b5a35"],
+belugalinsen:["Belugalinsen","Belugalinsen","g",24,"T","#33302e"],
+schaelerbsen:["Schälerbsen","Schälerbsen","g",22,"T","#c9c24f"],
+soja:["Sojagranulat","Sojagranulat","g",50,"T","#a5713f"],
+hafer:["Haferflocken","Haferflocken","g",13,"T"],
+mehl:["Mehl","Mehl","g",10,"T"],
+vkmehl:["Vollkornmehl","Vollkornmehl","g",12,"T"],
+griess:["Weichweizengrieß","Weichweizengrieß","g",10,"T","#f7e3a1"],
+cornflakes:["Cornflakes, ungezuckert","Cornflakes, ungezuckert","g",7,"T","#e8a93c"],
+erdnussmus:["Erdnussmus","Erdnussmus","g",26,"T"],
+backpulver:["Backpulver","Backpulver","TL",0,"T"],
+staerke:["Speisestärke","Speisestärke","EL",0,"T"],
+kidney:["Kidneybohnen","Kidneybohnen","Dose",19,"D","#8c2131"],
+schwarzeb:["Schwarze Bohnen","Schwarze Bohnen","Dose",19,"D","#3a2a33"],
+weisseb:["Weiße Bohnen","Weiße Bohnen","Dose",16,"D","#f5ead0"],
+kicher:["Kichererbsen","Kichererbsen","Dose",17,"D","#e4b866"],
+mais:["Mais","Mais","Dose",7,"D","#ffcf33"],
+tomatendose:["Stückige Tomaten","Stückige Tomaten","Dose",5,"D","#d63a26"],
+passata:["Passierte Tomaten","Passierte Tomaten","g",1.4,"D","#d63a26"],
+tomatenmark:["Tomatenmark","Tomatenmark","EL",0.7,"D"],
+kokosmilch:["Kokosmilch","Kokosmilch","ml",1.7,"D","#fff4e2"],
+pesto:["Pesto, vegetarisch","Pesto, vegetarisch","g",5,"D","#6c9a2e",1],
+apfelmus:["Apfelmus","Apfelmus","g",0.3,"D","#ecd58a"],
+gurkenglas:["Gewürzgurke","Gewürzgurken","",0.3,"D","#7f8f35"],
+tofu:["Tofu, natur","Tofu, natur","g",14,"K","#f4dfb4"],
+raeucher:["Räuchertofu","Räuchertofu","g",17,"K","#b3713a"],
+seidentofu:["Seidentofu","Seidentofu","g",6,"K"],
+vhack:["Veganes Hack","Veganes Hack","g",16,"K","#9a5a3c"],
+ei:["Ei","Eier","",7,"K","#ffc73a",1],
+quark:["Magerquark","Magerquark","g",12,"K","#ffffff",1],
+joghurt:["Naturjoghurt","Naturjoghurt","g",3.7,"K",0,1],
+skyr:["Skyr, natur","Skyr, natur","g",11,"K","#ffffff",1],
+huetten:["Hüttenkäse","Hüttenkäse","g",12.5,"K","#ffffff",1],
+frischkaese:["Frischkäse","Frischkäse","g",7,"K",0,1],
+milch:["Milch","Milch","ml",3.4,"K",0,1],
+butter:["Butter","Butter","g",0.7,"K",0,1],
+mozzarella:["Mozzarella","Mozzarella","g",18,"K","#fffaf0",1],
+feta:["Feta","Feta","g",16,"K","#ffffff",1],
+reibekaese:["Geriebener Gouda","Geriebener Gouda","g",24,"K","#ffc34d",1],
+hartkaese:["Hartkäse, vegetarisch","Hartkäse, vegetarisch","g",32,"K","#ffe08a",1],
+paneer:["Paneer","Paneer","g",18,"K","#fff1cf",1],
+schmelz:["Schmelzkäse","Schmelzkäse","g",12,"K",0,1],
+sojajoghurt:["Sojajoghurt, natur","Sojajoghurt, natur","g",4,"K"],
+sojadrink:["Sojadrink","Sojadrink","ml",3.3,"K"],
+sojasahne:["Sojasahne","Sojasahne","ml",2,"K"],
+gnocchi:["Gnocchi","Gnocchi","g",4.5,"K","#f3d489"],
+spaetzle:["Eierspätzle","Eierspätzle","g",7,"K","#f0c65c",1],
+zwiebel:["Zwiebel","Zwiebeln","",1,"G","#d9b0c9"],
+knoblauch:["Knoblauch","Knoblauch","Zehe",0.2,"G"],
+ingwer:["Ingwer, gerieben","Ingwer, gerieben","TL",0,"G"],
+karotte:["Karotte","Karotten","",0.8,"G","#f58220"],
+paprika:["Rote Paprika","Rote Paprika","",1.5,"G","#dd2c22"],
+zucchini:["Zucchini","Zucchini","",4,"G","#7fa53a"],
+brokkoli:["Brokkoli","Brokkoli","g",2.8,"G","#3f8a35"],
+kartoffel:["Kartoffeln","Kartoffeln","g",2,"G","#efd07e"],
+lauch:["Stange Lauch","Stangen Lauch","",4,"G","#a8c765"],
+sellerie:["Knollensellerie","Knollensellerie","g",1.5,"G","#efe6c6"],
+tomate:["Tomate","Tomaten","",1,"G","#e03a2a"],
+kirsch:["Kirschtomaten","Kirschtomaten","g",0.9,"G","#e8402c"],
+gurke:["Salatgurke","Salatgurken","",2,"G","#8fbf5a"],
+salat:["Römersalat","Römersalate","",3,"G","#7db343"],
+rotkohl:["Rotkohl","Rotkohl","g",1.5,"G","#80306e"],
+champignons:["Champignons","Champignons","g",3,"G","#d8bfa2"],
+avocado:["Avocado","Avocados","",3,"G","#a9c553"],
+zitrone:["Zitrone","Zitronen","",0,"G"],
+limette:["Limette","Limetten","",0,"G"],
+petersilie:["Petersilie","Petersilie","Bund",1,"G","#3f8a35"],
+schnittlauch:["Schnittlauch","Schnittlauch","Bund",1,"G","#3f8a35"],
+basilikum:["Basilikum","Basilikum","Bund",1,"G","#3f8a35"],
+fruehlingsz:["Frühlingszwiebel","Frühlingszwiebeln","",0.3,"G","#6fae4a"],
+apfel:["Apfel","Äpfel","",0.4,"G","#d9493b"],
+spinat:["TK-Blattspinat","TK-Blattspinat","g",2.8,"F","#2f7034"],
+erbsen:["TK-Erbsen","TK-Erbsen","g",5.5,"F","#6fb23a"],
+edamame:["TK-Edamame, geschält","TK-Edamame, geschält","g",11,"F","#8cc152"],
+beeren:["TK-Beeren","TK-Beeren","g",1,"F","#8d1f4f"],
+tortilla:["Weizentortilla","Weizentortillas","",5,"B","#f3dcae"],
+tacoschale:["Taco-Schale","Taco-Schalen","",1,"B","#efb84c"],
+burgerbun:["Burgerbrötchen","Burgerbrötchen","",5,"B","#d58f45"],
+fladenbrot:["Fladenbrot","Fladenbrote","",40,"B","#e2ad66"],
+brot:["Scheibe Vollkornbrot","Scheiben Vollkornbrot","",3.5,"B","#a8733f"],
+blaetterteig:["Blätterteig","Blätterteig","g",6,"K","#e9b765"],
+olivenoel:["Olivenöl","Olivenöl","EL",0,"V"],
+rapsoel:["Rapsöl","Rapsöl","EL",0,"V"],
+bruehe:["Gemüsebrühe, Pulver","Gemüsebrühe, Pulver","TL",0,"V"],
+sojasosse:["Sojasoße","Sojasoße","EL",1.2,"V"],
+essig:["Apfelessig","Apfelessig","EL",0,"V"],
+senf:["Mittelscharfer Senf","Mittelscharfer Senf","TL",0.3,"V"],
+ketchup:["Ketchup","Ketchup","EL",0.2,"V"],
+ahorn:["Ahornsirup","Ahornsirup","EL",0,"V"],
+zucker:["Zucker","Zucker","EL",0,"V"],
+hefeflocken:["Hefeflocken","Hefeflocken","EL",2.3,"V"],
+paprikap:["Paprikapulver, edelsüß","Paprikapulver, edelsüß","TL",0,"V"],
+kreuz:["Kreuzkümmel","Kreuzkümmel","TL",0,"V"],
+curry:["Currypulver, mild","Currypulver, mild","TL",0,"V"],
+garam:["Garam Masala","Garam Masala","TL",0,"V"],
+kurkuma:["Kurkuma","Kurkuma","TL",0,"V"],
+oregano:["Oregano","Oregano","TL",0,"V"],
+majoran:["Majoran","Majoran","TL",0,"V"],
+thymian:["Thymian","Thymian","TL",0,"V"],
+zimt:["Zimt","Zimt","TL",0,"V"],
+sesam:["Sesam","Sesam","EL",1.8,"V","#f7e7c0"]};
+const REZEPTE=[
+{"id":"linsen-bolognese","name":"Linsen-Bolognese","art":"Nudeln","min":35,"tage":4,"frost":"Soße","zut":[["nudeln",500],["rotelinsen",300],["zwiebel",2],["knoblauch",2],["karotte",3],["tomatendose",2],["tomatenmark",3],["olivenoel",2],["bruehe",2],["oregano",2]],"schritte":["Zwiebeln, Knoblauch und Karotten sehr fein würfeln und 5 Minuten im Öl anbraten.","Tomatenmark kurz mitrösten. Gewaschene Linsen, Tomaten, Brühpulver, Oregano und 500 ml Wasser zugeben.","20 Minuten bei kleiner Hitze köcheln, öfter umrühren und bei Bedarf Wasser nachgießen.","Nudeln kochen. Soße mit Salz, Pfeffer und einer Prise Zucker abschmecken und dazu servieren."],"tipp":"Für Gemüseskeptiker die Soße kurz pürieren."},
+{"id":"soja-bolognese","name":"Soja-Bolognese","art":"Nudeln","min":35,"tage":4,"frost":"Soße","zut":[["nudeln",500],["soja",150],["zwiebel",2],["knoblauch",2],["karotte",2],["passata",1000],["tomatenmark",3],["sojasosse",3],["olivenoel",3],["bruehe",2],["oregano",2]],"schritte":["Sojagranulat mit heißer Brühe übergießen, 10 Minuten quellen lassen und gut ausdrücken.","Granulat im Öl kräftig braun braten, mit Sojasoße ablöschen.","Fein gewürfelte Zwiebeln, Knoblauch und Karotten 5 Minuten mitbraten, Tomatenmark kurz anrösten.","Passierte Tomaten und Oregano zugeben, 15 Minuten köcheln und abschmecken. Mit gekochten Nudeln servieren."],"tipp":"Schmeckt dem Original sehr ähnlich und eignet sich gut zum Einstieg."},
+{"id":"linsen-lasagne","name":"Linsen-Lasagne","art":"Nudeln","min":75,"tage":3,"frost":"ganzes Gericht","zut":[["lasagne",300],["rotelinsen",250],["zwiebel",2],["karotte",2],["passata",1000],["tomatenmark",2],["frischkaese",200],["milch",200],["mozzarella",250],["olivenoel",2],["bruehe",2],["oregano",2]],"schritte":["Zwiebeln und Karotten fein würfeln und im Öl anbraten. Tomatenmark, Linsen, passierte Tomaten, Brühpulver, Oregano und 400 ml Wasser zugeben, 15 Minuten köcheln.","Frischkäse mit Milch glatt rühren, salzen und pfeffern.","Soße, Platten und Frischkäsecreme abwechselnd in eine große Form schichten. Mit Soße und Creme abschließen, Mozzarella darauf verteilen.","Bei 180 °C Umluft 35 Minuten backen und 10 Minuten ruhen lassen."],"tipp":"Lässt sich am Vorabend schichten und mittags nur noch backen."},
+{"id":"tofu-tomaten-pasta","name":"Cremige Tomaten-Pasta mit Seidentofu","art":"Nudeln","min":20,"tage":3,"frost":"Soße","zut":[["nudeln",500],["seidentofu",600],["kicher",1],["passata",500],["tomatenmark",3],["knoblauch",2],["hefeflocken",4],["basilikum",1],["olivenoel",2]],"schritte":["Nudeln kochen und eine Tasse Kochwasser aufheben.","Knoblauch im Öl andünsten, Tomatenmark kurz mitrösten.","Mit Seidentofu, passierten Tomaten und Hefeflocken cremig pürieren, dann in der Pfanne erhitzen.","Abgespülte Kichererbsen und Nudeln unterheben, mit Kochwasser cremig rühren. Salzen und mit Basilikum bestreuen."],"tipp":"Der Tofu ist in der Soße nicht zu erkennen."},
+{"id":"mac-and-cheese","name":"Mac and Cheese mit weißen Bohnen","art":"Nudeln","min":30,"tage":3,"frost":"","zut":[["nudeln",500],["weisseb",2],["milch",400],["reibekaese",200],["senf",1],["erbsen",300],["butter",20],["staerke",1]],"schritte":["Nudeln kochen, die Erbsen in den letzten 3 Minuten mitgaren.","Bohnen abspülen und mit der Milch fein pürieren. Stärke einrühren.","Butter schmelzen, Bohnenmilch zugeben und unter Rühren aufkochen.","Vom Herd nehmen, Käse und Senf einrühren. Mit Nudeln und Erbsen mischen, salzen und pfeffern."],"tipp":"Die pürierten Bohnen ersetzen die Mehlschwitze."},
+{"id":"linsennudeln-pesto","name":"Linsennudeln mit Pesto und Erbsen","art":"Nudeln","min":15,"tage":2,"frost":"","zut":[["linsennudeln",500],["erbsen",400],["pesto",190],["kirsch",400],["hartkaese",50]],"schritte":["Linsennudeln nach Packung bissfest kochen, die Erbsen in den letzten 3 Minuten mitgaren.","Etwas Kochwasser aufheben, Nudeln abgießen.","Pesto mit Kochwasser verrühren und mit den Nudeln mischen.","Halbierte Tomaten und geriebenen Käse darübergeben."],"tipp":"Zum Eingewöhnen die Hälfte durch normale Nudeln ersetzen."},
+{"id":"nudelauflauf","name":"Nudelauflauf mit Brokkoli und Räuchertofu","art":"Nudeln","min":50,"tage":3,"frost":"ganzes Gericht","zut":[["nudeln",400],["brokkoli",500],["raeucher",300],["ei",3],["milch",300],["frischkaese",150],["reibekaese",150],["rapsoel",1]],"schritte":["Nudeln 2 Minuten kürzer als angegeben kochen, die Brokkoliröschen in den letzten 3 Minuten mitgaren.","Räuchertofu klein würfeln und im Öl knusprig braten.","Eier, Milch und Frischkäse verquirlen, kräftig salzen und pfeffern.","Alles in einer Form mischen, Käse darüberstreuen und bei 180 °C Umluft 25 Minuten backen."],"tipp":"Räuchertofu schmeckt hier wie Schinkenwürfel."},
+{"id":"huettenkaese-pasta","name":"Tomaten-Pasta mit Hüttenkäse","art":"Nudeln","min":20,"tage":2,"frost":"","zut":[["vknudeln",500],["huetten",600],["kirsch",500],["knoblauch",2],["tomatenmark",2],["olivenoel",2],["basilikum",1]],"schritte":["Nudeln kochen und eine Tasse Kochwasser aufheben.","Knoblauch und halbierte Tomaten im Öl 6 Minuten schmoren, Tomatenmark einrühren.","Zwei Drittel des Hüttenkäses mit etwas Kochwasser pürieren und unterrühren, nicht mehr kochen.","Mit den Nudeln mischen, restlichen Hüttenkäse und Basilikum darübergeben."],"tipp":"Ungewürzten Hüttenkäse extra auf den Tisch stellen."},
+{"id":"erdnussnudeln","name":"Erdnussnudeln mit Tofu","art":"Nudeln","min":25,"tage":3,"frost":"","zut":[["nudeln",450],["tofu",400],["erdnussmus",120],["sojasosse",5],["ahorn",1],["limette",1],["karotte",3],["gurke",1],["rapsoel",2],["fruehlingsz",3]],"schritte":["Tofu trocken tupfen, würfeln und im Öl rundum goldbraun braten. Mit 1 EL Sojasoße ablöschen.","Nudeln kochen. Karotten und Gurke in feine Stifte schneiden.","Erdnussmus, restliche Sojasoße, Ahornsirup, Limettensaft und etwas heißes Wasser glatt rühren.","Alles mischen und mit Frühlingszwiebeln bestreuen. Schmeckt warm und kalt."],"tipp":"Rohkost getrennt servieren, dann nimmt sich jeder selbst."},
+{"id":"chili-sin-carne","name":"Chili sin Carne","art":"Suppe und Eintopf","min":40,"tage":4,"frost":"ganzes Gericht","zut":[["soja",120],["kidney",2],["mais",1],["tomatendose",2],["zwiebel",2],["paprika",2],["knoblauch",2],["tomatenmark",3],["reis",300],["rapsoel",3],["paprikap",3],["kreuz",2],["bruehe",2]],"schritte":["Sojagranulat 10 Minuten in heißer Brühe quellen lassen und ausdrücken.","Im Öl kräftig anbraten. Gewürfelte Zwiebeln, Paprika und Knoblauch zugeben.","Tomatenmark und Gewürze kurz mitrösten. Tomaten und 200 ml Wasser zugeben, 20 Minuten köcheln. Inzwischen den Reis kochen.","Bohnen und Mais abspülen, 5 Minuten miterhitzen und abschmecken."],"tipp":"Mild kochen und Chiliflocken nur auf den Tisch stellen."},
+{"id":"linseneintopf","name":"Linseneintopf mit Räuchertofu","art":"Suppe und Eintopf","min":50,"tage":4,"frost":"ganzes Gericht","zut":[["tellerlinsen",400],["raeucher",300],["kartoffel",500],["karotte",3],["sellerie",200],["lauch",1],["zwiebel",1],["essig",2],["senf",2],["bruehe",4],["majoran",2],["rapsoel",2]],"schritte":["Räuchertofu würfeln, im Öl knusprig braten und herausnehmen.","Zwiebel, Karotten, Sellerie und Lauch klein schneiden und im selben Topf andünsten.","Linsen, Brühpulver, Majoran und 1,6 l Wasser zugeben, 20 Minuten köcheln. Kartoffelwürfel zugeben und weitere 15 Minuten garen.","Mit Essig, Senf und Salz abschmecken und mit dem Tofu servieren."],"tipp":"Essig erst zum Schluss zugeben, sonst werden die Linsen langsamer weich."},
+{"id":"linsen-kokos-suppe","name":"Rote-Linsen-Kokos-Suppe","art":"Suppe und Eintopf","min":30,"tage":4,"frost":"ganzes Gericht","zut":[["rotelinsen",400],["kokosmilch",400],["karotte",4],["zwiebel",1],["ingwer",1],["curry",2],["bruehe",4],["limette",1],["rapsoel",1],["brot",5]],"schritte":["Zwiebel und Karotten würfeln, mit Ingwer im Öl andünsten und Currypulver kurz mitrösten.","Gewaschene Linsen, Brühpulver und 1,2 l Wasser zugeben, 15 Minuten köcheln.","Kokosmilch zugeben und fein pürieren.","Mit Limettensaft und Salz abschmecken. Mit Brot servieren."],"tipp":"Schön mild und ohne Stückchen."},
+{"id":"erbseneintopf","name":"Erbseneintopf mit Räuchertofu","art":"Suppe und Eintopf","min":75,"tage":4,"frost":"ganzes Gericht","zut":[["schaelerbsen",450],["raeucher",250],["kartoffel",500],["karotte",3],["lauch",1],["sellerie",150],["bruehe",4],["majoran",2],["rapsoel",2]],"schritte":["Schälerbsen abspülen und mit 1,8 l Wasser 40 Minuten köcheln.","Kartoffeln, Karotten, Lauch und Sellerie würfeln, mit Brühpulver und Majoran zugeben und 20 Minuten weitergaren.","Räuchertofu in Scheiben schneiden und im Öl knusprig braten.","Eintopf grob stampfen, abschmecken und mit dem Tofu servieren."],"tipp":"Wird am nächsten Tag noch besser, dann etwas Wasser zugeben."},
+{"id":"minestrone","name":"Minestrone mit weißen Bohnen","art":"Suppe und Eintopf","min":40,"tage":3,"frost":"ohne Nudeln","zut":[["weisseb",3],["suppennudeln",200],["karotte",3],["zucchini",1],["lauch",1],["tomatendose",2],["kartoffel",300],["tomatenmark",2],["hartkaese",120],["bruehe",4],["olivenoel",2],["oregano",2]],"schritte":["Karotten, Kartoffeln und Lauch klein würfeln und im Öl andünsten. Tomatenmark kurz mitrösten.","Tomaten, Brühpulver, Oregano und 1,2 l Wasser zugeben, 15 Minuten köcheln.","Zucchiniwürfel, abgespülte Bohnen und Nudeln zugeben und garen, bis die Nudeln weich sind.","Mit geriebenem Käse servieren."],"tipp":"Buchstabennudeln kommen auch bei Größeren noch gut an."},
+{"id":"kaese-lauch-suppe","name":"Käse-Lauch-Suppe mit Sojahack","art":"Suppe und Eintopf","min":35,"tage":3,"frost":"ganzes Gericht","zut":[["soja",130],["lauch",3],["kartoffel",400],["schmelz",200],["frischkaese",100],["bruehe",5],["rapsoel",3],["sojasosse",2],["brot",5]],"schritte":["Sojagranulat 10 Minuten in heißem Wasser quellen lassen und gut ausdrücken.","Im Öl braun braten und mit Sojasoße ablöschen.","Lauchringe und kleine Kartoffelwürfel kurz mitbraten. Brühpulver und 1,2 l Wasser zugeben, 15 Minuten köcheln.","Schmelzkäse und Frischkäse einrühren, nicht mehr stark kochen. Mit Brot servieren."],"tipp":"Ein Partyklassiker, den fast alle Kinder mögen."},
+{"id":"chana-masala","name":"Mildes Kichererbsen-Curry mit Reis","art":"Curry und Reis","min":30,"tage":4,"frost":"Curry","zut":[["kicher",4],["tomatendose",2],["zwiebel",2],["knoblauch",2],["ingwer",2],["garam",2],["kurkuma",1],["reis",350],["skyr",300],["rapsoel",2],["tomatenmark",2]],"schritte":["Reis kochen.","Zwiebeln, Knoblauch und Ingwer im Öl goldgelb dünsten. Gewürze und Tomatenmark kurz mitrösten.","Tomaten und abgespülte Kichererbsen zugeben, 15 Minuten köcheln und einige Kichererbsen zerdrücken.","Salzen und mit Reis und einem Klecks Skyr servieren."],"tipp":"Der Skyr nimmt die Schärfe und bringt Eiweiß."},
+{"id":"linsen-dal","name":"Gelbes Linsen-Dal mit Reis","art":"Curry und Reis","min":30,"tage":4,"frost":"Dal","zut":[["rotelinsen",450],["reis",300],["kokosmilch",200],["zwiebel",2],["knoblauch",2],["ingwer",2],["kurkuma",1],["kreuz",1],["spinat",300],["rapsoel",2],["zitrone",1]],"schritte":["Reis kochen.","Zwiebeln, Knoblauch und Ingwer im Öl andünsten, Gewürze zugeben.","Gewaschene Linsen mit 1,1 l Wasser zugeben und 15 Minuten köcheln.","Spinat und Kokosmilch zugeben, 5 Minuten erhitzen. Mit Zitronensaft und Salz abschmecken."],"tipp":"Spinat nur in den halben Topf geben, wenn jemand kein Grün mag."},
+{"id":"tofu-erdnuss-curry","name":"Erdnuss-Curry mit Tofu","art":"Curry und Reis","min":30,"tage":3,"frost":"Curry","zut":[["tofu",600],["kokosmilch",400],["erdnussmus",100],["paprika",2],["karotte",3],["reis",350],["curry",2],["sojasosse",3],["limette",1],["rapsoel",2]],"schritte":["Reis kochen. Tofu trocken tupfen, würfeln und im Öl goldbraun braten.","Paprika und Karotten in dünne Streifen schneiden und 4 Minuten mitbraten.","Currypulver, Kokosmilch, Erdnussmus und 150 ml Wasser einrühren, 8 Minuten köcheln.","Mit Sojasoße und Limettensaft abschmecken."],"tipp":"Die süßlich-nussige Soße ist der leichteste Einstieg in Tofu."},
+{"id":"palak-paneer","name":"Spinat mit Paneer und Reis","art":"Curry und Reis","min":30,"tage":3,"frost":"Curry","zut":[["paneer",500],["spinat",800],["zwiebel",2],["knoblauch",2],["ingwer",1],["garam",2],["joghurt",200],["reis",350],["rapsoel",3],["tomatenmark",1]],"schritte":["Reis kochen. Paneer würfeln, in der Hälfte des Öls goldgelb braten und herausnehmen.","Zwiebeln, Knoblauch und Ingwer im restlichen Öl dünsten, Garam Masala und Tomatenmark kurz mitrösten.","Spinat zugeben, auftauen und 8 Minuten garen, dann grob pürieren.","Vom Herd nehmen, Joghurt einrühren, Paneer unterheben und salzen."],"tipp":"Statt Paneer geht auch Tofu."},
+{"id":"eierreis","name":"Gebratener Reis mit Ei und Edamame","art":"Curry und Reis","min":25,"tage":1,"frost":"","zut":[["reis",350],["ei",8],["edamame",400],["karotte",3],["erbsen",200],["fruehlingsz",4],["sojasosse",5],["rapsoel",3],["sesam",2]],"schritte":["Reis kochen und ausdampfen lassen. Reis vom Vorabend aus dem Kühlschrank brät noch besser.","Fein gewürfelte Karotten im Öl 4 Minuten braten, Edamame und Erbsen 4 Minuten mitbraten.","Gemüse zur Seite schieben, verquirlte Eier stocken lassen und zerteilen.","Reis zugeben, kräftig braten und mit Sojasoße würzen. Mit Frühlingszwiebeln und Sesam bestreuen."],"tipp":"Reisreste immer rasch kühlen und nur einmal aufwärmen."},
+{"id":"teriyaki-tofu","name":"Teriyaki-Tofu mit Brokkoli","art":"Curry und Reis","min":30,"tage":3,"frost":"","zut":[["tofu",700],["brokkoli",600],["reis",350],["sojasosse",7],["ahorn",3],["staerke",3],["ingwer",1],["knoblauch",1],["rapsoel",3],["sesam",2]],"schritte":["Reis kochen. Tofu trocken tupfen, würfeln, in zwei Dritteln der Stärke wenden und im Öl knusprig braten.","Brokkoliröschen mit einem Schuss Wasser zugedeckt 5 Minuten dämpfen.","Sojasoße, Ahornsirup, Ingwer, Knoblauch, restliche Stärke und 150 ml Wasser verrühren und aufkochen, bis die Soße glänzt.","Tofu und Brokkoli darin schwenken und mit Sesam bestreuen."],"tipp":"Soße extra reichen, dann bleibt der Tofu knusprig."},
+{"id":"butter-tofu","name":"Butter-Tofu in Tomaten-Rahm","art":"Curry und Reis","min":35,"tage":3,"frost":"Soße mit Tofu","zut":[["tofu",700],["passata",700],["sojasahne",200],["zwiebel",1],["knoblauch",2],["ingwer",1],["garam",2],["paprikap",2],["reis",350],["erdnussmus",40],["rapsoel",3],["ahorn",1]],"schritte":["Reis kochen. Tofu in Stücke reißen, mit der Hälfte der Gewürze und etwas Öl mischen und in der Pfanne kross braten.","Zwiebel, Knoblauch und Ingwer im restlichen Öl dünsten, übrige Gewürze zugeben.","Passierte Tomaten und Erdnussmus zugeben, 12 Minuten köcheln und pürieren.","Sojasahne und Ahornsirup einrühren, Tofu darin erwärmen und salzen."],"tipp":"Schmeckt wie Butter Chicken, nur milder."},
+{"id":"mexiko-reispfanne","name":"Mexikanische Reispfanne","art":"Curry und Reis","min":35,"tage":1,"frost":"ganzes Gericht","zut":[["reis",350],["schwarzeb",3],["mais",1],["paprika",2],["tomatendose",1],["zwiebel",1],["reibekaese",150],["paprikap",2],["kreuz",1],["bruehe",2],["rapsoel",2]],"schritte":["Zwiebel und Paprika würfeln und in einer großen Pfanne im Öl anbraten.","Reis und Gewürze 2 Minuten mitrösten.","Tomaten, Brühpulver und 700 ml Wasser zugeben und zugedeckt 18 Minuten garen.","Abgespülte Bohnen und Mais unterheben, Käse darüberstreuen und zugedeckt schmelzen lassen."],"tipp":"Alles gart in einer Pfanne."},
+{"id":"gefuellte-paprika","name":"Gefüllte Paprika mit Linsen und Feta","art":"Aus dem Ofen","min":55,"tage":3,"frost":"ganzes Gericht","zut":[["paprika",5],["rotelinsen",300],["bulgur",150],["feta",250],["passata",700],["zwiebel",1],["tomatenmark",2],["olivenoel",2],["oregano",2],["bruehe",2]],"schritte":["Zwiebel im Öl dünsten. Linsen, Bulgur, Tomatenmark, Brühpulver und 800 ml Wasser zugeben, 10 Minuten köcheln und quellen lassen.","Feta zerbröseln und zwei Drittel davon mit dem Oregano unter die Füllung mischen.","Paprika halbieren, entkernen und füllen. Passierte Tomaten salzen und in eine Form gießen, Paprika hineinsetzen.","Restlichen Feta darüberstreuen und bei 180 °C Umluft 30 Minuten backen."],"tipp":"Übrige Füllung schmeckt auch ohne Paprika."},
+{"id":"ofen-feta","name":"Ofen-Feta mit Kichererbsen","art":"Aus dem Ofen","min":40,"tage":3,"frost":"","zut":[["feta",400],["kicher",3],["kirsch",500],["paprika",2],["zucchini",2],["olivenoel",4],["oregano",2],["fladenbrot",1]],"schritte":["Paprika und Zucchini in Stücke schneiden, Kichererbsen abspülen und trocken tupfen.","Mit Tomaten, Öl, Oregano und Salz auf einem Blech mischen.","Feta in die Mitte setzen und bei 200 °C Umluft 25 Minuten backen.","Feta mit dem Gemüse verrühren und mit Fladenbrot servieren."],"tipp":"Nur 10 Minuten Arbeit, den Rest macht der Ofen."},
+{"id":"blech-gnocchi","name":"Blech-Gnocchi mit Bohnen und Mozzarella","art":"Aus dem Ofen","min":30,"tage":2,"frost":"","zut":[["gnocchi",800],["weisseb",2],["mozzarella",375],["kirsch",600],["zucchini",1],["pesto",80],["olivenoel",2]],"schritte":["Ofen auf 200 °C Umluft heizen. Gnocchi roh auf ein Blech geben.","Tomaten, Zucchinischeiben und abgespülte Bohnen mit Öl und Salz untermischen.","15 Minuten backen und einmal wenden.","Mozzarella darauf zerzupfen, weitere 8 Minuten backen und Pesto darüberträufeln."],"tipp":"Die Gnocchi werden außen knusprig, ganz ohne Vorkochen."},
+{"id":"shepherds-pie","name":"Linsen-Shepherd’s-Pie","art":"Aus dem Ofen","min":65,"tage":3,"frost":"ganzes Gericht","zut":[["tellerlinsen",350],["kartoffel",1200],["erbsen",300],["karotte",3],["zwiebel",2],["tomatenmark",3],["milch",150],["reibekaese",120],["sojasosse",2],["bruehe",2],["thymian",1],["rapsoel",2]],"schritte":["Linsen in Wasser 25 Minuten weich kochen. Kartoffeln schälen, kochen und mit Milch und Salz stampfen.","Zwiebeln und Karotten fein würfeln, im Öl anbraten und Tomatenmark mitrösten.","Linsen, Erbsen, Sojasoße, Brühpulver, Thymian und 250 ml Wasser zugeben und 5 Minuten einkochen.","In eine Form füllen, Püree darüberstreichen, mit Käse bestreuen und bei 200 °C 20 Minuten backen."],"tipp":"Kinder können das Püree mit der Gabel verzieren."},
+{"id":"brokkoli-auflauf","name":"Kartoffel-Brokkoli-Auflauf mit Hüttenkäse","art":"Aus dem Ofen","min":60,"tage":3,"frost":"","zut":[["kartoffel",1000],["brokkoli",600],["huetten",500],["ei",4],["milch",150],["reibekaese",120],["senf",1]],"schritte":["Kartoffeln in Scheiben schneiden und 8 Minuten kochen, Brokkoli in den letzten 3 Minuten mitgaren.","Hüttenkäse, Eier, Milch und Senf verrühren, salzen und pfeffern.","Gemüse in eine Form geben, Guss darübergießen und Käse aufstreuen.","Bei 180 °C Umluft 35 Minuten goldbraun backen."],"tipp":"Kleine Röschen schneiden, dann ist der Brokkoli gleichmäßig weich."},
+{"id":"tofu-nuggets","name":"Knusper-Nuggets mit Ofenkartoffeln","art":"Aus dem Ofen","min":45,"tage":2,"frost":"Nuggets","zut":[["tofu",800],["cornflakes",150],["mehl",80],["sojadrink",200],["kartoffel",1200],["sojasosse",3],["paprikap",2],["rapsoel",4],["sojajoghurt",300],["ketchup",4]],"schritte":["Kartoffeln in Spalten schneiden, mit der Hälfte von Öl und Paprikapulver und etwas Salz mischen und bei 200 °C Umluft in den Ofen geben.","Tofu in Stücke schneiden und mit Sojasoße beträufeln. Mehl, Sojadrink und restliches Paprikapulver zu einem Teig verrühren.","Tofu durch den Teig ziehen, in zerdrückten Cornflakes wälzen und mit dem restlichen Öl beträufeln.","20 Minuten auf einem zweiten Blech backen und wenden. Sojajoghurt mit Ketchup zu einem Dip verrühren."],"tipp":"Panieren ist eine gute Aufgabe für mehrere Hände."},
+{"id":"quark-pizza","name":"Blitz-Pizza mit Quarkteig","art":"Aus dem Ofen","min":40,"tage":2,"frost":"fertig gebacken","zut":[["mehl",400],["quark",400],["backpulver",4],["rapsoel",4],["passata",300],["mozzarella",250],["paprika",1],["champignons",200],["mais",1],["oregano",2]],"schritte":["Mehl, Quark, Backpulver, Öl und 1 TL Salz zügig zu einem glatten Teig verkneten.","Auf einem Backpapier dünn ausrollen und auf ein Blech ziehen.","Mit passierten Tomaten bestreichen, mit Oregano und Salz würzen und mit Gemüse und Mozzarella belegen.","Bei 200 °C Umluft 20 Minuten backen."],"tipp":"Jeder belegt sein eigenes Eck."},
+{"id":"spinat-quiche","name":"Spinat-Feta-Quiche","art":"Aus dem Ofen","min":55,"tage":3,"frost":"ganzes Gericht","zut":[["blaetterteig",275],["spinat",600],["feta",200],["ei",5],["quark",400],["reibekaese",80],["zwiebel",1],["rapsoel",1]],"schritte":["Spinat auftauen und sehr gut ausdrücken. Zwiebel im Öl dünsten und mit dem Spinat mischen.","Eine Form mit Blätterteig auslegen und den Boden einstechen.","Eier und Quark verrühren, Spinat und zerbröselten Feta unterheben, salzen und pfeffern.","Einfüllen, mit Käse bestreuen und bei 180 °C Umluft 35 Minuten backen."],"tipp":"Schmeckt auch kalt in der Brotdose."},
+{"id":"bohnen-enchiladas","name":"Bohnen-Enchiladas","art":"Aus dem Ofen","min":45,"tage":3,"frost":"ganzes Gericht","zut":[["tortilla",10],["schwarzeb",3],["mais",1],["passata",700],["paprika",1],["zwiebel",1],["reibekaese",200],["kreuz",1],["paprikap",2],["rapsoel",2]],"schritte":["Zwiebel und Paprika würfeln und im Öl anbraten.","Abgespülte Bohnen, Mais, Gewürze und ein Drittel der passierten Tomaten zugeben, 5 Minuten köcheln und grob zerdrücken.","Tortillas füllen, aufrollen und dicht in eine Form legen.","Restliche Tomaten salzen und darübergießen, Käse aufstreuen und bei 180 °C Umluft 20 Minuten backen."],"tipp":"Sehr mild, scharfe Soße nach Wunsch dazu."},
+{"id":"griess-auflauf","name":"Quark-Grieß-Auflauf mit Beeren","art":"Aus dem Ofen","min":55,"tage":3,"frost":"","zut":[["quark",1000],["ei",5],["griess",150],["milch",200],["zucker",5],["beeren",400],["backpulver",2],["zitrone",1],["butter",20]],"schritte":["Eier trennen und das Eiweiß steif schlagen.","Quark, Eigelb, Zucker, Grieß, Milch, Backpulver und Zitronensaft verrühren.","Eischnee unterheben und in eine gebutterte Form füllen. Beeren darauf verteilen.","Bei 170 °C Umluft 40 Minuten backen und kurz abkühlen lassen."],"tipp":"Süßes Mittagessen mit viel Eiweiß."},
+{"id":"linsen-spaetzle","name":"Linsen mit Spätzle und Räuchertofu","art":"Aus der Pfanne","min":45,"tage":4,"frost":"Linsen","zut":[["tellerlinsen",350],["spaetzle",800],["raeucher",300],["karotte",2],["lauch",1],["zwiebel",1],["tomatenmark",1],["essig",3],["senf",2],["bruehe",3],["rapsoel",2]],"schritte":["Zwiebel, Karotten und Lauch fein würfeln und in der Hälfte des Öls andünsten. Tomatenmark mitrösten.","Linsen, Brühpulver und 1 l Wasser zugeben und 30 Minuten weich köcheln.","Räuchertofu in Scheiben schneiden und im restlichen Öl knusprig braten. Spätzle nach Packung erwärmen.","Linsen mit Essig, Senf und Salz abschmecken und alles zusammen anrichten."],"tipp":"Der süddeutsche Klassiker, der Tofu ersetzt die Saiten."},
+{"id":"kichererbsen-frikadellen","name":"Kichererbsen-Frikadellen mit Erbsenpüree","art":"Aus der Pfanne","min":40,"tage":3,"frost":"Frikadellen","zut":[["kicher",3],["ei",2],["hafer",120],["zwiebel",1],["senf",2],["paprikap",1],["kartoffel",800],["erbsen",500],["milch",150],["rapsoel",4],["quark",250]],"schritte":["Kartoffeln würfeln und 15 Minuten kochen, Erbsen in den letzten 4 Minuten mitgaren.","Kichererbsen abspülen und zerdrücken. Mit Eiern, Haferflocken, fein gewürfelter Zwiebel, Senf, Paprikapulver und Salz verkneten, 10 Minuten ruhen lassen.","Frikadellen formen und im Öl von jeder Seite 4 Minuten braten.","Kartoffeln und Erbsen mit der Milch stampfen und salzen. Mit gesalzenem Quark servieren."],"tipp":"Gleich die doppelte Menge Frikadellen braten und einfrieren."},
+{"id":"kartoffeln-quark","name":"Pellkartoffeln mit Kräuterquark und Ei","art":"Aus der Pfanne","min":35,"tage":3,"frost":"","zut":[["kartoffel",1500],["quark",1000],["milch",100],["ei",5],["schnittlauch",1],["petersilie",1],["gurke",1],["zwiebel",1]],"schritte":["Kartoffeln mit Schale etwa 25 Minuten kochen.","Eier 9 Minuten hart kochen, abschrecken und schälen.","Quark mit Milch cremig rühren. Gehackte Kräuter, fein gewürfelte Gurke und Zwiebel unterheben, salzen und pfeffern.","Mit Kartoffeln und halbierten Eiern servieren."],"tipp":"Zwiebeln extra stellen, dann mögen den Quark alle."},
+{"id":"shakshuka","name":"Milde Shakshuka mit Bohnen","art":"Aus der Pfanne","min":30,"tage":2,"frost":"Soße ohne Ei","zut":[["ei",10],["tomatendose",2],["weisseb",2],["paprika",2],["zwiebel",1],["knoblauch",2],["tomatenmark",2],["paprikap",2],["kreuz",1],["olivenoel",2],["fladenbrot",1]],"schritte":["Zwiebel, Knoblauch und Paprika im Öl 6 Minuten braten. Tomatenmark und Gewürze mitrösten.","Tomaten und abgespülte Bohnen zugeben, 10 Minuten köcheln und salzen.","Mulden formen und die Eier hineinschlagen.","Zugedeckt 8 bis 10 Minuten garen, bis die Eier gestockt sind. Mit Fladenbrot servieren."],"tipp":"Fladenbrot zum Tunken macht Besteck fast überflüssig."},
+{"id":"frittata","name":"Gemüse-Frittata","art":"Aus der Pfanne","min":35,"tage":3,"frost":"","zut":[["ei",12],["huetten",300],["kartoffel",600],["erbsen",250],["paprika",1],["reibekaese",80],["olivenoel",2],["schnittlauch",1]],"schritte":["Kartoffeln klein würfeln und in einer ofenfesten Pfanne im Öl 12 Minuten braten.","Paprikawürfel und Erbsen 4 Minuten mitbraten.","Eier mit Hüttenkäse verquirlen, salzen, pfeffern und darübergießen.","Käse aufstreuen und bei 180 °C Umluft 15 Minuten im Ofen stocken lassen. Mit Schnittlauch servieren."],"tipp":"In Stücke geschnitten auch kalt für unterwegs."},
+{"id":"eiweiss-pfannkuchen","name":"Hafer-Quark-Pfannkuchen","art":"Aus der Pfanne","min":35,"tage":2,"frost":"fertig gebacken","zut":[["hafer",350],["quark",500],["ei",6],["milch",350],["backpulver",2],["apfelmus",500],["zimt",1],["rapsoel",3]],"schritte":["Haferflocken fein mahlen. Mit Quark, Eiern, Milch, Backpulver und einer Prise Salz glatt mixen.","Teig 10 Minuten quellen lassen und bei Bedarf etwas Milch zugeben.","Im heißen Öl bei mittlerer Hitze kleine Pfannkuchen backen und wenden, sobald sich Bläschen bilden.","Mit Apfelmus und Zimt servieren."],"tipp":"Geht auch herzhaft mit Käse und Gemüse."},
+{"id":"bohnen-gemuesepfanne","name":"Bohnen-Gemüse-Pfanne mit Tofu","art":"Aus der Pfanne","min":30,"tage":1,"frost":"","zut":[["tofu",500],["schwarzeb",2],["reis",250],["paprika",2],["zucchini",1],["mais",1],["sojasosse",4],["tomatenmark",2],["paprikap",2],["rapsoel",3]],"schritte":["Reis kochen. Tofu mit der Gabel zerbröseln und im Öl 8 Minuten kross braten.","Sojasoße, Tomatenmark und Paprikapulver einrühren.","Gewürfelte Paprika und Zucchini 5 Minuten mitbraten.","Abgespülte Bohnen, Mais und Reis unterheben, heiß werden lassen und abschmecken."],"tipp":"Zerbröselter Tofu nimmt mehr Geschmack an als Würfel."},
+{"id":"sloppy-joes","name":"Sloppy Joes mit Linsen","art":"Auf die Hand","min":35,"tage":4,"frost":"Linsenfüllung","zut":[["tellerlinsen",300],["burgerbun",5],["vhack",250],["passata",500],["zwiebel",1],["paprika",1],["ketchup",4],["senf",2],["tomatenmark",2],["gurkenglas",4],["rapsoel",2],["paprikap",2]],"schritte":["Linsen in Wasser 25 Minuten weich kochen und abgießen.","Zwiebel und Paprika sehr fein würfeln und mit dem Hack im Öl krümelig braten.","Tomatenmark, passierte Tomaten, Ketchup, Senf, Paprikapulver und Linsen zugeben und 10 Minuten dick einkochen.","Brötchen toasten und mit Füllung und Gurkenscheiben belegen."],"tipp":"Viele Servietten bereitlegen."},
+{"id":"bohnen-burger","name":"Kidneybohnen-Burger","art":"Auf die Hand","min":35,"tage":3,"frost":"Patties","zut":[["kidney",3],["hafer",120],["ei",1],["zwiebel",1],["burgerbun",5],["reibekaese",120],["tomate",2],["salat",1],["skyr",200],["ketchup",4],["senf",2],["paprikap",2],["rapsoel",3]],"schritte":["Bohnen abspülen, gut abtropfen lassen und zerdrücken. Mit Haferflocken, Ei, fein gewürfelter Zwiebel, Senf, Paprikapulver und Salz verkneten.","10 Minuten ruhen lassen und 5 Patties formen.","Im Öl von jeder Seite 5 Minuten braten, zum Schluss mit Käse belegen.","Skyr mit Ketchup verrühren. Brötchen mit Soße, Salat, Tomate und Patty belegen."],"tipp":"Patties roh auf Backpapier einfrieren und gefroren braten."},
+{"id":"falafel-wraps","name":"Ofen-Falafel-Wraps","art":"Auf die Hand","min":45,"tage":3,"frost":"Falafel","zut":[["kicher",4],["vkmehl",80],["petersilie",1],["zwiebel",1],["knoblauch",2],["kreuz",2],["backpulver",1],["tortilla",5],["skyr",400],["gurke",1],["tomate",3],["salat",1],["olivenoel",4]],"schritte":["Kichererbsen abspülen und trocken tupfen. Mit Petersilie, Zwiebel, Knoblauch, Kreuzkümmel und Salz grob mixen, Mehl und Backpulver unterkneten.","Kleine Taler formen, mit Öl bestreichen und bei 200 °C Umluft 25 Minuten backen, einmal wenden.","Skyr mit etwas Wasser und Salz glatt rühren.","Tortillas mit Soße, Salat, Gurke, Tomaten und Falafel füllen und aufrollen."],"tipp":"Aus dem Ofen statt aus der Fritteuse."},
+{"id":"quesadillas","name":"Bohnen-Käse-Quesadillas","art":"Auf die Hand","min":20,"tage":2,"frost":"","zut":[["tortilla",10],["kidney",2],["mais",1],["reibekaese",250],["tomatenmark",2],["paprikap",1],["skyr",250],["paprika",1]],"schritte":["Bohnen abspülen und mit Tomatenmark, Paprikapulver und Salz zerdrücken.","Paprika fein würfeln. Bohnenmus auf 5 Tortillas streichen, Mais, Paprika und Käse darauf verteilen und mit den übrigen Tortillas abdecken.","In einer trockenen Pfanne von jeder Seite 3 Minuten braten, bis der Käse schmilzt.","In Ecken schneiden und mit Skyr zum Dippen servieren."],"tipp":"Schnellstes Gericht für hungrige Schulheimkehrer."},
+{"id":"tofu-doener","name":"Tofu-Döner","art":"Auf die Hand","min":30,"tage":2,"frost":"","zut":[["tofu",700],["fladenbrot",2],["rotkohl",250],["tomate",3],["gurke",1],["salat",1],["sojajoghurt",400],["knoblauch",1],["sojasosse",3],["paprikap",3],["kreuz",1],["oregano",1],["olivenoel",4],["zitrone",1]],"schritte":["Tofu mit dem Sparschäler oder Messer in sehr dünne Streifen schneiden. Mit Sojasoße, Gewürzen und Öl mischen.","In einer heißen Pfanne in zwei Portionen kross braten.","Rotkohl fein hobeln und mit Zitronensaft und Salz kneten. Sojajoghurt mit Knoblauch und Salz verrühren.","Fladenbrot aufbacken, vierteln und mit allem füllen."],"tipp":"Zum Selberfüllen auf den Tisch stellen."},
+{"id":"soja-tacos","name":"Tacos mit Sojahack","art":"Auf die Hand","min":30,"tage":3,"frost":"Sojahack","zut":[["soja",150],["tacoschale",15],["kidney",1],["mais",1],["tomate",3],["salat",1],["avocado",2],["tomatenmark",3],["skyr",200],["reibekaese",100],["paprikap",3],["kreuz",2],["rapsoel",3],["bruehe",2]],"schritte":["Sojagranulat 10 Minuten in heißer Brühe quellen lassen und ausdrücken.","Im Öl kross braten, Tomatenmark, Gewürze und 150 ml Wasser zugeben und einkochen.","Bohnen und Mais abspülen und untermischen. Gemüse klein schneiden.","Taco-Schalen kurz im Ofen erwärmen und mit Hack, Gemüse, Käse und Skyr füllen."],"tipp":"Jeder baut seinen eigenen Taco."},
+{"id":"burrito-bowl","name":"Burrito-Bowl","art":"Bowl und Salat","min":30,"tage":3,"frost":"","zut":[["reis",300],["schwarzeb",3],["mais",1],["avocado",2],["tomate",3],["paprika",1],["skyr",400],["limette",1],["paprikap",2],["kreuz",1],["rapsoel",1],["reibekaese",80]],"schritte":["Reis kochen.","Abgespülte Bohnen mit Gewürzen im Öl 5 Minuten erhitzen und salzen.","Tomaten, Paprika und Avocado würfeln und mit Limettensaft mischen.","Reis, Bohnen, Mais und Gemüse in Schalen anrichten und mit Käse und Skyr servieren."],"tipp":"In getrennten Dosen vorbereiten, Avocado erst frisch schneiden."},
+{"id":"quinoa-salat","name":"Quinoa-Salat mit Feta und Edamame","art":"Bowl und Salat","min":30,"tage":3,"frost":"","zut":[["quinoa",350],["edamame",400],["feta",250],["gurke",1],["kirsch",300],["petersilie",1],["zitrone",1],["olivenoel",4]],"schritte":["Quinoa heiß abspülen und 15 Minuten kochen, Edamame in den letzten 5 Minuten mitgaren.","Abgießen und abkühlen lassen.","Gurke, Tomaten und Petersilie klein schneiden.","Alles mit Zitronensaft und Öl mischen, salzen und Feta darüberbröseln."],"tipp":"Quinoa gründlich spülen, sonst schmeckt er bitter."},
+{"id":"linsensalat","name":"Belugalinsen-Salat mit Apfel und Feta","art":"Bowl und Salat","min":35,"tage":4,"frost":"","zut":[["belugalinsen",400],["feta",250],["apfel",2],["karotte",3],["fruehlingsz",3],["brot",5],["essig",4],["senf",2],["ahorn",1],["olivenoel",4]],"schritte":["Linsen in Wasser etwa 25 Minuten bissfest kochen und abgießen.","Essig, Senf, Ahornsirup, Öl und Salz zu einem Dressing verrühren und über die warmen Linsen geben.","Apfel und Karotten klein würfeln oder raspeln, Frühlingszwiebeln in Ringe schneiden.","Alles mischen, Feta darüberbröseln und mit Brot servieren."],"tipp":"Zieht über Nacht durch und schmeckt dann am besten."},
+{"id":"sushi-bowl","name":"Sushi-Bowl mit Tofu und Edamame","art":"Bowl und Salat","min":35,"tage":1,"frost":"","zut":[["reis",350],["raeucher",350],["edamame",400],["gurke",1],["karotte",3],["avocado",2],["sojasosse",5],["essig",3],["zucker",1],["sesam",3],["rapsoel",1]],"schritte":["Reis kochen. Essig mit Zucker und etwas Salz verrühren und unter den Reis heben.","Räuchertofu in Stifte schneiden und im Öl knusprig braten. Edamame 5 Minuten kochen.","Gurke, Karotten und Avocado in feine Streifen schneiden.","In Schalen anrichten, mit Sojasoße beträufeln und mit Sesam bestreuen."],"tipp":"Alle Zutaten einzeln servieren, dann stellt jeder selbst zusammen."}];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),ABT={G:"Obst und Gemüse",K:"Kühlregal",F:"Tiefkühltruhe",D:"Konserven und Gläser",T:"Trockenwaren",B:"Brot und Wraps",V:"Öl, Gewürze und Würzmittel"};
+const S=Object.assign({fav:{},cart:{},um:{},port:5,such:"",art:"",sort:"",chips:{},heute:null,base:""},(()=>{try{return JSON.parse(localStorage.getItem("mittagstisch"))||{}}catch{return{}}})());
+const save=()=>{try{localStorage.setItem("mittagstisch",JSON.stringify(S))}catch{}};
+const gew=u=>u==="g"||u==="ml";
+const by={};
+for(const r of REZEPTE){by[r.id]=r;r.ew=Math.round(r.zut.reduce((s,[k,n])=>s+Z[k][3]*n*(gew(Z[k][2])?.01:1),0)/5);r.vegan=!r.zut.some(([k])=>Z[k][6]);r.txt=(r.name+" "+r.art+" "+r.zut.map(([k])=>Z[k][1]).join(" ")).toLowerCase()}
+for(const k in S.cart)if(!by[k])delete S.cart[k];
+const br=n=>{n=Math.max(.25,Math.round(n*4)/4);const g=Math.floor(n);return(g||"")+({0:"",.25:"¼",.5:"½",.75:"¾"}[n-g])};
+const menge=(k,n,kauf)=>{const u=Z[k][2];if(gew(u)){const s=n>=50?5:1,t=n/s;return Math.round(kauf?Math.ceil(t-1e-6)*s:Math.round(t)*s)+" "+u}
+ if(kauf)n=Math.ceil(n-1e-6);const v=br(n);return v+(u?" "+(n>1&&u==="Dose"?"Dosen":n>1&&u==="Zehe"?"Zehen":u):"")};
+const nam=(k,n)=>Z[k][2]===""&&n<=1?Z[k][0]:Z[k][1];
+const schritt=(t,f)=>t.replace(/(\d+(?:,\d+)?) (ml|l|EL|TL|Tortillas|Patties)\b/g,(_,a,u)=>{let n=parseFloat(a.replace(",","."))*f;
+ if(u==="ml")n=Math.round(n/10)*10;else if(u==="l")n=Math.round(n*10)/10;else if(u==="EL"||u==="TL")return br(n)+" "+u;else n=Math.ceil(n);return String(n).replace(".",",")+" "+u});
+// Schüssel von oben, gefüllt mit den Farben der Zutaten
+const schuessel=r=>{let s=0;for(const c of r.id)s=(s*31+c.charCodeAt(0))>>>0;const z=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+ const f=[...new Set(r.zut.map(([k])=>Z[k][5]).filter(Boolean))],g=f[0]||"#eab",t=f.slice(1,6);let o="";
+ t.forEach((c,i)=>{const w=i/t.length*6.283+z();for(let j=0;j<7;j++){const a=w+(z()-.5)*1.15,d=9+z()*19,R=4+z()*3;o+=`<circle cx="${(50+Math.cos(a)*d).toFixed(1)}" cy="${(50+Math.sin(a)*d).toFixed(1)}" r="${R.toFixed(1)}" fill="${c}" stroke="#2b122030" stroke-width=".7"/>`}});
+ return`<svg class="b" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="53" r="46" fill="#2b122038"/><circle cx="50" cy="49" r="46" fill="#ffe3ee"/><circle cx="50" cy="49" r="40" fill="#e9a9c5"/><circle cx="50" cy="50" r="38" fill="${g}"/>${o}<path d="M9 40A43 43 0 0 1 40 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`};
+const meta=r=>`<strong>${r.ew} g Eiweiß</strong>, ${r.min} Min., ${r.vegan?"vegan":"vegetarisch"}`;
+const toast=t=>{const e=$("toast");e.textContent=t;try{e.hidePopover();}catch{}try{e.showPopover()}catch{}clearTimeout(toast.t);toast.t=setTimeout(()=>{try{e.hidePopover()}catch{}},2600)};
+const CH={vegan:["Vegan",r=>r.vegan],schnell:["Bis 30 Minuten",r=>r.min<=30],vorrat:["Hält 3 Tage und mehr",r=>r.tage>=3],frost:["Einfrierbar",r=>r.frost],viel:["Ab 30 g Eiweiß",r=>r.ew>=30],fav:["Favoriten",r=>S.fav[r.id]]};
+const treffer=()=>{const q=S.such.toLowerCase().split(/\s+/).filter(Boolean);let l=REZEPTE.filter(r=>(!S.art||r.art===S.art)&&q.every(w=>r.txt.includes(w))&&Object.keys(CH).every(c=>!S.chips[c]||CH[c][1](r)));
+ const f={p:(a,b)=>b.ew-a.ew,m:(a,b)=>a.min-b.min,t:(a,b)=>b.tage-a.tage}[S.sort];return f?l.sort(f):l};
+const tag=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function heute(neu){const l=treffer().length?treffer():REZEPTE;if(neu||!S.heute||S.heute.d!==tag()||!by[S.heute.id]){const a=l.filter(r=>r.id!==S.heute?.id);const w=a.length?a:l;S.heute={d:tag(),id:w[Math.floor(Math.random()*w.length)].id};save()}
+ const r=by[S.heute.id];$("heute").innerHTML=schuessel(r)+`<div><p>Vorschlag für heute</p><h2>${r.name}</h2><p>${r.ew} g Eiweiß pro Portion, ${r.min} Minuten, ${r.vegan?"vegan":"vegetarisch"}</p><div class="row"><button class="pri" data-auf="${r.id}">Rezept öffnen</button><button data-neu>Anderer Vorschlag</button></div></div>`}
+function karten(){const l=treffer();$("zahl").textContent=l.length?l.length+(l.length===1?" Gericht":" Gerichte")+", Eiweiß gerundet pro Portion":"Kein Gericht passt zu dieser Auswahl. Nimm einen Filter heraus.";
+ $("karten").innerHTML=l.map(r=>`<article class="k"><button class="auf" data-auf="${r.id}">${schuessel(r)}<span><h3>${r.name}</h3><small>${meta(r)}<br>${r.tage>1?`Hält ${r.tage} Tage`:"Hält 1 Tag"}${r.frost?", einfrierbar":""}</small></span></button><button class="herz" data-fav="${r.id}" aria-pressed="${!!S.fav[r.id]}" aria-label="${r.name} als Favorit"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.7 4.7 0 0 1 12 6.6 4.7 4.7 0 0 1 21 8.5C21 14.5 12 20 12 20Z"/></svg></button></article>`).join("")}
+function chips(){$("chips").innerHTML=Object.entries(CH).map(([k,[t]])=>`<button data-chip="${k}" aria-pressed="${!!S.chips[k]}">${t}</button>`).join("")}
+const steller=(id,n)=>`<span class="st"><button data-p="-1" data-id="${id}" aria-label="Weniger Portionen">−</button><output>${n} ${n===1?"Portion":"Portionen"}</output><button data-p="1" data-id="${id}" aria-label="Mehr Portionen">+</button></span>`;
+let offen=null,op=5;
+function rezept(oben){const r=by[offen],f=op/5,d=$("dlg"),y=d.scrollTop,drin=S.cart[r.id];
+ d.innerHTML=`<div class="kopf"><button data-zu>Zurück</button><div><h2 id="dT">${r.name}</h2><p>${r.ew} g Eiweiß pro Portion, ${r.min} Minuten, ${r.vegan?"vegan":"vegetarisch"}</p></div>${schuessel(r)}</div>
+<div class="in">${steller("",op)}
+<h3>Zutaten</h3><ul>${r.zut.map(([k,n])=>`<li class="i"><b>${menge(k,n*f)}</b><span>${nam(k,n*f)}</span></li>`).join("")}</ul><p class="meta" style="margin-top:8px">Dazu Salz und Pfeffer. 1 Dose hat etwa 400 g, bei Bohnen und Kichererbsen 240 g abgetropft.${r.zut.some(([k])=>/mozz|feta|reibe|hartk|paneer|schmelz|pesto/.test(k))?' Bei Käse und Pesto auf mikrobielles Lab achten, wenn ihr streng vegetarisch esst.':''}</p>
+<h3>Zubereitung</h3><ol>${r.schritte.map(s=>`<li>${schritt(s,f)}</li>`).join("")}</ol>${r.art==="Aus dem Ofen"&&op>7?'<p class="meta">Bei dieser Menge zwei Formen oder Bleche nehmen und etwas länger backen.</p>':""}
+<h3>Tipp</h3><p>${r.tipp}</p>
+<h3>Vorrat</h3><p>Rasch abkühlen und in den Kühlschrank stellen, dort hält es etwa ${r.tage} ${r.tage===1?"Tag":"Tage"}. ${r.zut.some(([k])=>k==="reis")&&r.tage>1?"Gekochten Reis schon am nächsten Tag aufbrauchen. ":""}${r.frost?`Einfrieren: ${r.frost}, bis zu 3 Monate.`:"Zum Einfrieren weniger geeignet."} Reste einmal gründlich erhitzen.</p></div>
+<div class="leiste"><button class="pri" data-ein="${r.id}">${drin?(drin===op?"Zur Einkaufsliste":"Portionen auf der Liste ändern"):"Einkaufsliste erstellen"}</button></div>`;
+ if(!d.open)d.showModal();d.scrollTop=oben?0:y}
+function summe(){const m={};for(const id in S.cart)for(const[k,n]of by[id].zut)m[k]=(m[k]||0)+n*S.cart[id]/5;return m}
+const an=k=>(Z[k][4]!=="V")!==!!S.um[k];
+const text=()=>{const m=summe();return Object.keys(ABT).flatMap(a=>Object.keys(m).filter(k=>Z[k][4]===a&&an(k)).sort((x,y)=>Z[x][1].localeCompare(Z[y][1],"de"))).map(k=>menge(k,m[k],1)+" "+nam(k,Math.ceil(m[k]))).join("\n")};
+const auto=/\.github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,""):"";
+const basis=()=>auto||S.base;
+const bring=(id,n)=>"https://api.getbring.com/rest/bringrecipes/deeplink?url="+encodeURIComponent(basis()+"r/"+id+".html")+"&source=web&baseQuantity=5&requestedQuantity="+n;
+function zaehl(){const n=Object.keys(S.cart).length;$("anz").hidden=!n;$("anz").textContent=n}
+function liste(){zaehl();const ids=Object.keys(S.cart),m=summe(),v=$("vL");
+ if(!ids.length){v.innerHTML='<h2>Noch nichts auf der Liste</h2><p>Öffne ein Gericht und tippe auf „Einkaufsliste erstellen“. Mehrere Gerichte werden zu einer Liste zusammengerechnet.</p><div class="akt"><button class="pri" data-tab="G">Gerichte ansehen</button></div>';return}
+ const auf=v.querySelector("details")?.open;
+ v.innerHTML=`<h2>Einkaufsliste</h2><p>Angehakt ist, was ihr kaufen müsst. Nimm den Haken bei allem weg, was ihr zu Hause habt. Gewürze und Öl sind schon abgewählt.</p>
+<div class="akt"><button class="pri" data-kopier>Liste kopieren</button><button data-leer>Liste leeren</button></div><textarea id="kopie" hidden readonly aria-label="Einkaufsliste als Text"></textarea>
+<div class="spalten"><div><h3>Gerichte</h3>${ids.map(id=>`<div class="g"><div class="z"><strong>${by[id].name}</strong>${steller(id,S.cart[id])}<button data-weg="${id}">Entfernen</button>${basis()?`<a class="btn pri" href="${bring(id,S.cart[id])}" target="_blank" rel="noopener">In Bring! öffnen</a>`:""}</div></div>`).join("")}
+${auto?'<p class="meta">Bring! übernimmt immer das ganze Rezept. Was ihr schon habt, wählst du dort ab.</p>':`<details${auf?" open":""}><summary>${S.base?"Bring!-Adresse ändern":"Bring!-Knopf einrichten"}</summary><p>Bring! liest Rezepte nur von öffentlichen Internetseiten. Dafür braucht es einmalig die mitgelieferten Rezeptseiten auf GitHub Pages.</p><ol><li>Ordner in ein öffentliches GitHub-Repository hochladen.</li><li>Dort unter Settings die Pages einschalten.</li><li>Adresse der Seite hier eintragen.</li></ol><label for="base">Adresse der Seite</label><input id="base" type="url" placeholder="https://name.github.io/Essen/" value="${S.base.replace(/[&"<]/g,"")}"><button data-base class="pri">Speichern</button></details>`}</div>
+<div>${Object.entries(ABT).map(([a,t])=>{const k=Object.keys(m).filter(k=>Z[k][4]===a).sort((x,y)=>Z[x][1].localeCompare(Z[y][1],"de"));return k.length?`<h3>${t}</h3>`+k.map(k=>`<label class="zz"><input type="checkbox" data-k="${k}" ${an(k)?"checked":""}><span>${nam(k,Math.ceil(m[k]))}</span><span>${menge(k,m[k],1)}</span></label>`).join(""):""}).join("")}</div></div>`}
+function tab(t){const l=t==="L";$("vG").hidden=l;$("heute").hidden=l;$("vL").hidden=!l;$("tabG").setAttribute("aria-pressed",!l);$("tabL").setAttribute("aria-pressed",l);if(l)liste();else karten();scrollTo(0,0)}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.auf){offen=d.auf;op=S.cart[offen]||S.port;rezept(1)}
+ else if("neu"in d)heute(1);
+ else if("zu"in d)$("dlg").close();
+ else if(d.fav){S.fav[d.fav]?delete S.fav[d.fav]:S.fav[d.fav]=1;save();b.setAttribute("aria-pressed",!!S.fav[d.fav]);if(S.chips.fav)karten()}
+ else if(d.chip){S.chips[d.chip]=!S.chips[d.chip];save();b.setAttribute("aria-pressed",S.chips[d.chip]);karten()}
+ else if(d.p){const g=n=>Math.min(30,Math.max(1,n+ +d.p)),s=`[data-p="${d.p}"][data-id="${d.id}"]`;if(d.id){S.cart[d.id]=g(S.cart[d.id]);save();liste();$("vL").querySelector(s)?.focus()}else{op=S.port=g(op);save();rezept();$("dlg").querySelector(s)?.focus()}}
+ else if(d.ein){S.cart[d.ein]=op;save();$("dlg").close();tab("L")}
+ else if(d.weg){delete S.cart[d.weg];if(!Object.keys(S.cart).length)S.um={};save();liste()}
+ else if("leer"in d){const alt=JSON.stringify([S.cart,S.um]);S.cart={};S.um={};save();liste();const z=document.createElement("button");z.textContent="Rückgängig";z.onclick=()=>{[S.cart,S.um]=JSON.parse(alt);save();liste()};$("vL").querySelector(".akt").append(z)}
+ else if("kopier"in d){const t=text();if(!t)return toast("Es ist nichts ausgewählt.");try{await navigator.clipboard.writeText(t);toast("Liste kopiert")}catch{const x=$("kopie");x.hidden=false;x.value=t;x.focus();x.select();toast("Text markiert, jetzt kopieren")}}
+ else if("base"in d){let u=$("base").value.trim();if(u){try{const x=new URL(u);if(x.protocol!=="https:")throw 0;u=x.origin+x.pathname.replace(/[^/]*\.html$/,"").replace(/\/?$/,"/")}catch{return toast("Bitte eine Adresse mit https:// eintragen.")}}S.base=u;save();liste();toast(u?"Bring!-Knopf ist eingerichtet":"Adresse entfernt")}
+ else if(d.tab)tab(d.tab);else if(b.id==="tabG")tab("G");else if(b.id==="tabL")tab("L")});
+document.addEventListener("change",e=>{const k=e.target.dataset?.k;if(k){e.target.checked!==(Z[k][4]!=="V")?S.um[k]=1:delete S.um[k];save()}});
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+$("art").innerHTML='<option value="">Alle Arten</option>'+[...new Set(REZEPTE.map(r=>r.art))].map(a=>`<option>${a}</option>`).join("");
+$("such").value=S.such;$("art").value=S.art;$("sort").value=S.sort;
+$("such").oninput=e=>{S.such=e.target.value;save();karten()};$("art").onchange=e=>{S.art=e.target.value;save();karten()};$("sort").onchange=e=>{S.sort=e.target.value;save();karten()};
+chips();heute();karten();zaehl();
+}
+</script></body></html>

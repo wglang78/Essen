@@ -4,6 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="Rezept-App mit 70 eiweißreichen Mittagsgerichten, vegan, vegetarisch oder mit Fisch, für Familien. Man filtert Gerichte, lässt sich eines vorschlagen, skaliert Portionen kocht nach Anleitung für Thermomix TM5 und Zweikammer-Airfryer und erzeugt eine Einkaufsliste zum Kopieren oder für Bring!. Kochbuch, Essensplaner, Einkaufszettel; beerenrot mit gezeichneten Schüsseln.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="symbol.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="symbol-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Mittagstisch"><meta name="theme-color" content="#7c1447">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d1118);--ink:light-dark(#2b1220,#f7eaf0);--mut:light-dark(#6d5562,#c3a9b6);--line:light-dark(#e6d8df,#46303c);--soft:light-dark(#fbeff4,#2c1a24);--beet:#7c1447;--acc:#ffb52e;--link:light-dark(#7c1447,#ff9cc4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -22,6 +23,8 @@ button,.btn{min-height:44px;border:0;border-radius:12px;padding:9px 16px;font-we
 <style>
 .top{background:var(--beet);color:#fff}
 nav{display:flex;align-items:center;gap:8px;padding-block:12px}
+nav svg{width:36px;height:37px;flex:none}
+@media(max-width:380px){nav svg{display:none}}
 nav h1{font-size:21px;margin-right:auto}
 nav button{background:transparent;color:#fff;padding-inline:12px}
 nav button[aria-pressed=true]{background:#ffffff2b}
@@ -34,7 +37,7 @@ nav b{background:var(--acc);color:#2b1220;border-radius:99px;padding:0 8px;margi
 @media(min-width:680px){.heute{grid-template-columns:minmax(0,1fr) 300px;text-align:left;justify-items:start;padding-block:20px 40px}.heute svg{order:2;width:300px}.heute .row{justify-content:flex-start}}
 </style>
 <header class="top"><div class="w">
-<nav><h1>Mittagstisch</h1><button id="tabG" aria-pressed="true">Gerichte</button><button id="tabL" aria-pressed="false">Liste<b id="anz" hidden></b></button></nav>
+<nav><svg xmlns="http://www.w3.org/2000/svg" viewBox="70 60 372 380" aria-hidden="true"><g fill="none" stroke="#ffd9e7" stroke-width="17" stroke-linecap="round"><path d="M200 148c-20-22 18-36 0-62"/><path d="M256 136c-20-22 18-36 0-62"/><path d="M312 148c-20-22 18-36 0-62"/></g><ellipse cx="256" cy="424" rx="142" ry="13" fill="#560b30"/><rect x="82" y="264" width="348" height="42" rx="21" fill="#d98a12"/><path d="M118 238h276v122a62 62 0 0 1-62 62H180a62 62 0 0 1-62-62z" fill="#ffb52e"/><path d="M342 238h52v122a62 62 0 0 1-62 62h-36c28-8 46-32 46-64z" fill="#ee9a17"/><rect x="142" y="262" width="17" height="92" rx="8.500" fill="#ffe0a0"/><path d="M122 226c8-40 62-58 134-58s126 18 134 58z" fill="#ffe3ee"/><path d="M326 175c36 9 59 26 64 51h-48c0-21-5-38-16-51z" fill="#eeb5cd"/><rect x="104" y="220" width="304" height="25" rx="12.500" fill="#fff"/><rect x="232" y="148" width="48" height="25" rx="12.500" fill="#fff"/><path d="M256 386c-34-23-48-39-48-59a26 26 0 0 1 48-14 26 26 0 0 1 48 14c0 20-14 36-48 59z" fill="#7c1447"/></svg><h1>Mittagstisch</h1><button id="tabG" aria-pressed="true">Gerichte</button><button id="tabL" aria-pressed="false">Liste<b id="anz" hidden></b></button></nav>
 <section class="heute" id="heute" aria-live="polite"></section>
 </div></header>
 

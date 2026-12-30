@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Mittagstisch</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Rezept-App mit 85 eiweißreichen Mittagsgerichten, vegan, vegetarisch oder mit Fisch, für Familien. Man bekommt einen Vorschlag, filtert Gerichte, plant die Woche, bewertet Gekochtes in einer Rangliste, kocht nach Anleitung für Thermomix TM5 und Zweikammer-Airfryer und erzeugt eine Einkaufsliste für Bring!. Kochbuch, Essensplaner; helle Karten, beerenrote Kopfzeile mit Kochtopf.">
+<meta name="claude:search" content="Rezept-App mit 85 eiweißreichen Mittagsgerichten, vegan, vegetarisch oder mit Fisch, für Familien. Man bekommt einen Vorschlag, filtert Gerichte, plant mehrere Tage bis zwei Wochen voraus, bewertet Gekochtes in einer Rangliste, kocht nach Anleitung für Thermomix TM5 und Zweikammer-Airfryer und erzeugt eine Einkaufsliste für Bring!. Kochbuch, Essensplaner; helle Karten, beerenrote Kopfzeile mit Kochtopf.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="symbol.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="symbol-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Mittagstisch"><meta name="theme-color" content="#7a0a3b">
 <style>
@@ -58,6 +58,8 @@ section>h2{margin:24px 0 11px}
 .feld input,.feld select{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:15px;background:var(--card);padding:8px 12px 8px 44px}
 .feld select{padding-right:27px;text-overflow:ellipsis}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.vork button{display:block;width:142px;flex:0 0 142px;padding:0;overflow:hidden;background:var(--card);box-shadow:0 2px 10px #6a063218;text-align:left;font-weight:500;align-self:stretch}.vork .bild{display:block;height:88px}.vork .bild svg{width:122px;height:122px}.vork button>span:last-child{display:block;padding:8px 10px 11px;line-height:1.25;hyphens:auto}.vork b{display:block;color:var(--beet);font-size:13px;margin-bottom:2px}.vork .leer{background:none;border:1.5px dashed var(--line);box-shadow:none}.vork i{display:grid;place-items:center;height:86px;font:300 40px/1 system-ui;color:var(--beet)}
+.wahlb{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffcf73;border-radius:15px;padding:7px 7px 7px 15px;margin-bottom:12px}.wahlb button{background:#fff8}
 .insp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .insp button{display:block;padding:0;overflow:hidden;border-radius:16px;background:#3c1a22;color:#fff;font-size:14px;line-height:1.15}
 .insp img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover}.insp span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:4px}
@@ -65,6 +67,7 @@ section>h2{margin:24px 0 11px}
 @media(min-width:700px){.held{min-height:330px}.held>div:last-child{padding:28px;gap:16px}.held .bild svg{width:440px;height:440px}.kach button{flex:1 0 96px}}
 </style>
 <main id="v-start" class="w"><section class="held" id="held" aria-live="polite"></section>
+<div id="vor"></div>
 <div class="zeile"><h2>Schnellfilter</h2><button data-alle>Alle anzeigen<svg class="i"><use href="#pfeil"/></svg></button></div><div class="kach" id="schnell"></div>
 <section><h2>Weiter suchen</h2><label class="feld"><svg class="i"><use href="#lupe"/></svg><input id="such0" type="search" placeholder="Gericht oder Zutat suchen" aria-label="Gericht oder Zutat suchen"></label><div class="duo" id="wahl0"></div></section>
 <section><h2>Inspiration</h2><div class="insp">
@@ -83,7 +86,7 @@ section>h2{margin:24px 0 11px}
 .gruppe{grid-column:1/-1;font-size:18px;margin:10px 0 0}
 .herz{background:none;padding:0}.herz .i{color:var(--beet)}.herz[aria-pressed=true] .i{fill:var(--beet)}
 </style>
-<main id="v-rezepte" class="w" hidden><div class="wahl" id="fr" hidden></div><h2 id="rt" style="margin-bottom:10px">Alle Gerichte</h2><div id="filter">
+<main id="v-rezepte" class="w" hidden><div class="wahl" id="fr" hidden></div><div class="wahlb" id="wahlb" hidden></div><h2 id="rt" style="margin-bottom:10px">Alle Gerichte</h2><div id="filter">
 <label class="feld"><svg class="i"><use href="#lupe"/></svg><input id="such" type="search" placeholder="Gericht oder Zutat suchen" aria-label="Gericht oder Zutat suchen"></label>
 <div class="duo" id="wahl1"></div><div class="duo"><label class="feld"><svg class="i"><use href="#buch"/></svg><select id="art" aria-label="Art"></select><svg class="i"><use href="#runter"/></svg></label>
 <label class="feld"><svg class="i"><use href="#sort"/></svg><select id="sort" aria-label="Sortierung"><option value="">Nach Art</option><option value="p">Meistes Eiweiß</option><option value="m">Schnellste zuerst</option><option value="t">Längste Haltbarkeit</option><option value="r">Beste Bewertung</option></select><svg class="i"><use href="#runter"/></svg></label></div>
@@ -100,10 +103,10 @@ main>h2{font-size:27px}#v-liste h3{font-size:18px;margin:22px 0 4px}
 .zz:has(input:not(:checked)){color:var(--mut);text-decoration:line-through}
 .akt{display:flex;flex-wrap:wrap;gap:10px;margin-block:14px}
 #kopie{width:100%;min-height:180px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:12px}
-.tag{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:18px;box-shadow:0 2px 10px #6a063214;padding:8px 8px 8px 12px;margin-bottom:9px}
-.tag>b{font-size:18px}.tag.jetzt>b{color:var(--beet)}.tag.jetzt{outline:2px solid var(--beet)}
+.tag{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:18px;box-shadow:0 2px 10px #6a063214;padding:8px 8px 8px 12px;margin-bottom:9px}
+.tag>b{font-size:18px;line-height:1.15}.tag>b small{display:block;font-size:13px;font-weight:500;color:var(--mut)}.tag .frei{color:var(--beet);font-weight:600;min-height:48px}.wahl.vier{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:13px}.wahl.vier button{padding-inline:2px;font-size:14px}.tag.jetzt>b{color:var(--beet)}.tag.jetzt{outline:2px solid var(--beet)}
 .tag .n{background:none;justify-content:start;text-align:left;padding:6px 0;display:block;line-height:1.25}.tag .n small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
-.tag div button{width:44px;padding:0;background:none;color:var(--beet)}
+.tag div{display:flex}.tag div button{width:40px;padding:0;background:none;color:var(--beet)}
 .hin{margin-top:26px}.hin h3{font-size:17px;margin:15px 0 3px}
 </style>
 <main id="v-liste" class="w" hidden></main><main id="v-wochenplan" class="w" hidden></main>
@@ -111,13 +114,13 @@ main>h2{font-size:27px}#v-liste h3{font-size:18px;margin:22px 0 4px}
 <div class="hin" id="hinweise" tabindex="-1"><h2>Hinweise</h2>
 <h3>Rezepte</h3><p>Die Rezepttexte sind eigens für diese Seite entstanden, mit Unterstützung einer KI. Die Bilder sind gezeichnet oder Serviervorschläge aus einem Gestaltungsentwurf. Die Rezepte sind nicht probegekocht. Eiweißwerte sind gerundete Richtwerte. Bei Allergien und für vegane Kost die Packungen prüfen.</p>
 <h3>Geräte</h3><p>Es gelten die Anleitungen der Hersteller. Den Mixtopf des TM5 nie über 2,2 Liter füllen. Heißes nur mit eingesetztem Messbecher und schrittweise bis höchstens Stufe 6 mixen, nie mit Turbo.</p>
-<h3>Datenschutz</h3><p>Keine Cookies, keine Statistik, keine Google Fonts und keine anderen nachgeladenen Dienste. Bewertungen, Favoriten, Liste, Wochenplan und Einstellungen bleiben im Browser dieses Geräts. Beim Aufruf verarbeitet GitHub als Anbieter des Speicherplatzes technische Daten wie die IP-Adresse. Bring! erhält erst beim Tippen auf „In Bring! öffnen“ Daten.</p>
+<h3>Datenschutz</h3><p>Keine Cookies, keine Statistik, keine Google Fonts und keine anderen nachgeladenen Dienste. Bewertungen, Favoriten, Liste, Essensplan und Einstellungen bleiben im Browser dieses Geräts. Beim Aufruf verarbeitet GitHub als Anbieter des Speicherplatzes technische Daten wie die IP-Adresse. Bring! erhält erst beim Tippen auf „In Bring! öffnen“ Daten.</p>
 <h3>Marken</h3><p>Thermomix und Varoma sind Marken von Vorwerk, Bring! gehört der Bring! Labs AG. Die Namen beschreiben nur, womit die Rezepte funktionieren. Diese private Seite steht in keiner Verbindung zu den Firmen.</p></div></main>
 
 <style>
 .unten{position:fixed;inset:auto 0 0;background:#fff;box-shadow:0 -3px 16px #6a06321c;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
 .unten div{max-width:620px;margin:auto;display:grid;grid-template-columns:4fr 4fr 5fr 5fr 4fr}
-.unten button{background:none;flex-direction:column;gap:3px;font-size:13px;font-weight:500;padding:9px 0;border-radius:0;letter-spacing:-.2px}.unten [aria-current=page]{color:var(--beet);font-weight:750}.unten [aria-current=page] .i{fill:#7a0a3b26}
+.unten button{background:none;flex-direction:column;gap:3px;font-size:13px;font-weight:500;padding:9px 0;border-radius:0;letter-spacing:-.2px}@media(max-width:350px){.unten button{letter-spacing:-.6px}.kopfz h1{font-size:21px}}.unten [aria-current=page]{color:var(--beet);font-weight:750}.unten [aria-current=page] .i{fill:#7a0a3b26}
 dialog{border:0;padding:0;width:min(760px,100%);max-width:100%;height:100%;max-height:100%;margin:auto;background:var(--bg);color:var(--ink);overflow-x:hidden}
 @media(min-width:800px){dialog{height:auto;max-height:92vh;border-radius:22px}}
 dialog::backdrop{background:#38101fb0}
@@ -131,8 +134,8 @@ dialog::backdrop{background:#38101fb0}
 .kam{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:10px}.kam p{background:var(--soft);border-radius:14px;padding:12px 14px}.kam b{display:block}
 .in ol{padding-left:24px;margin:0}.in ol li{padding:5px 0 5px 4px}.in ol li::marker{font-weight:800;color:var(--beet)}
 .urteil{display:grid;grid-template-columns:1fr 1fr;gap:9px}.urteil [data-note=g]{background:#dff0d8;color:#1c5a19}.urteil button{min-height:52px}#sich{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:inherit}
-.tage{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.tage button{padding:0}
-.leiste{position:sticky;bottom:0;background:var(--bg);border-top:1px solid #eedfe3;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}.leiste button{width:100%;border-radius:99px;min-height:48px}
+.tage{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.tage button{padding:5px 0;line-height:1.2}.tage small{display:block;font-size:13px;font-weight:500}
+.leiste{position:sticky;bottom:0;background:var(--bg);border-top:1px solid #eedfe3;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}.leiste{display:grid;gap:8px}.leiste button{width:100%;border-radius:99px;min-height:48px}
 #toast{position:fixed;inset:auto auto calc(92px + env(safe-area-inset-bottom,0px)) 50%;translate:-50%;background:#38101f;color:#fff;border-radius:12px;padding:11px 18px;width:max-content;max-width:90vw;margin:0;border:0}
 </style>
 <nav class="unten" aria-label="Hauptmenü"><div id="unten"></div></nav>
@@ -366,7 +369,7 @@ const IC={lupe:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5
 const $=i=>document.getElementById(i),ico=n=>`<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
 $("defs").innerHTML=Object.entries(IC).map(([k,v])=>`<symbol id="${k}" viewBox="0 0 24 24">${v}</symbol>`).join("");
 const ABT={G:"Obst und Gemüse",K:"Kühlregal",F:"Tiefkühltruhe",D:"Konserven und Gläser",T:"Trockenwaren",B:"Brot und Wraps",V:"Öl, Gewürze und Würzmittel"};
-const S=Object.assign({fav:{},cart:{},um:{},port:5,such:"",art:"",sort:"",zub:"",ew:"",chips:{},plan:{},note:{},fischweg:false,tm:true,heute:null},(()=>{try{return JSON.parse(localStorage.getItem("mittagstisch"))||{}}catch{return{}}})());
+const S=Object.assign({fav:{},cart:{},um:{},port:5,such:"",art:"",sort:"",zub:"",ew:"",chips:{},plan:{},tagz:7,note:{},fischweg:false,tm:true,heute:null},(()=>{try{return JSON.parse(localStorage.getItem("mittagstisch"))||{}}catch{return{}}})());
 for(const[a,f,w]of[["nurtm","zub","tm"],["airf","zub","af"],["viel","ew","30"]])if(S.chips[a]){S[f]=w;delete S.chips[a]}
 delete S.chips.fav;
 const save=()=>{try{localStorage.setItem("mittagstisch",JSON.stringify(S))}catch{}};
@@ -405,18 +408,22 @@ const treffer=()=>{if(V==="favoriten")return REZEPTE.filter(r=>S.fav[r.id]);if(V
  const l=REZEPTE.filter(r=>(!S.art||r.art===S.art)&&zubOk(r)&&(!S.ew||r.ew>=+S.ew)&&q.every(w=>r.txt.includes(w))&&Object.keys(CH).every(c=>!S.chips[c]||CH[c][2](r)));
  const f={p:(a,b)=>b.ew-a.ew,m:(a,b)=>zeit(a)-zeit(b),t:(a,b)=>b.tage-a.tage,r:(a,b)=>{const x=wert(a.id),y=wert(b.id);return y.p-x.p||y.g-x.g}}[S.sort];return f?l.sort(f):l};
 const erlaubt=()=>REZEPTE.filter(r=>(!S.fischweg||!r.fisch)&&wert(r.id).p>=0),zufall=l=>l[Math.floor(Math.random()*l.length)];
-const tag=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()},wt=()=>(new Date().getDay()+6)%7;
+const tag=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function held(neu){const alt=S.heute?.id;if(neu){S.heute={d:tag(),id:zufall(erlaubt().filter(r=>r.id!==$("held").dataset.id)).id,neu:1};save()}
  else if(!S.heute||S.heute.d!==tag()||!by[S.heute.id]||(S.fischweg&&by[S.heute.id].fisch)||wert(S.heute.id).p<0){S.heute={d:tag(),id:zufall(erlaubt()).id};save()}
- const p=!S.heute.neu&&S.plan[wt()],r=by[p||S.heute.id];$("held").dataset.id=r.id;
- $("held").innerHTML=bild(r,1)+`<div><span class="marke">${p?"Heute im Wochenplan":"Vorschlag für heute"}</span><h2>${r.name}</h2><p class="werte"><span>${r.fisch?ico("fisch"):`<span class="gr">${ico("blatt")}</span>`}${gross(r.kost)}</span><span>${ico("uhr")}${zeit(r)} Min.</span><span>${ico("hantel")}${r.ew} g Eiweiß</span></p><button class="pri" data-auf="${r.id}">${ico("besteck")}Rezept öffnen</button><button class="rand" data-neu>${ico("misch")}Anderer Vorschlag</button></div>`}
+ const p=!S.heute.neu&&S.plan[heut()],r=by[p||S.heute.id];$("held").dataset.id=r.id;
+ $("held").innerHTML=bild(r,1)+`<div><span class="marke">${p?"Heute geplant":"Vorschlag für heute"}</span><h2>${r.name}</h2><p class="werte"><span>${r.fisch?ico("fisch"):`<span class="gr">${ico("blatt")}</span>`}${gross(r.kost)}</span><span>${ico("uhr")}${zeit(r)} Min.</span><span>${ico("hantel")}${r.ew} g Eiweiß</span></p><button class="pri" data-auf="${r.id}">${ico("besteck")}Rezept öffnen</button><button class="rand" data-neu>${ico("misch")}Anderer Vorschlag</button></div>`}
 const kacheln=()=>{for(const id of["schnell","alle"])$(id).innerHTML=Object.entries(CH).map(([k,[t,i]])=>`<button class="t" data-chip="${k}" aria-pressed="${!!S.chips[k]}"><span class="${k==="veggie"||k==="vegan"?"gr":""}" style="${S.chips[k]?"color:inherit;":""}display:flex">${ico(i)}</span>${t}</button>`).join("")};
 const felder=()=>{for(const n of[0,1])$("wahl"+n).innerHTML=[["zub","schicht",ZUB],["ew","hantel",EW]].map(([f,i,o])=>`<label class="feld">${ico(i)}<select id="${f+n}" data-f="${f}" aria-label="${o[""]}">${Object.entries(o).sort((a,b)=>(a[0]!=="")-(b[0]!=="")).map(([v,t])=>`<option value="${v}"${S[f]==v?" selected":""}>${t}</option>`).join("")}</select>${ico("runter")}</label>`).join("");$("such0").value=$("such").value=S.such;$("art").value=S.art;$("sort").value=S.sort};
 function karten(){const l=treffer(),f=V==="favoriten"||V==="rangliste",a=S.such||S.art||S.zub||S.ew||Object.values(S.chips).some(Boolean);$("fr").hidden=!f;$("fr").innerHTML=["favoriten","rangliste"].map(v=>`<button data-go="${v}" aria-pressed="${V===v}">${ico(v==="favoriten"?"herz":"pokal")}${gross(v)}</button>`).join("");$("rt").textContent=V==="rangliste"?"Unsere Rangliste":f?"Favoriten":a?"Gefundene Gerichte":"Alle Gerichte";$("filter").hidden=f;document.querySelector("[data-zurueck]").hidden=f||!a;
  $("zahl").textContent=l.length?l.length+(l.length===1?" Gericht":" Gerichte"):V==="rangliste"?"Noch nichts bewertet. Öffne nach dem Kochen das Rezept und tippe auf „Gut“ oder „Nicht gut“.":f?"Noch keine Favoriten. Tippe bei einem Gericht auf das Herz.":"Kein Gericht passt. Nimm einen Filter heraus.";
  let pl=0,vor="",gr="";$("karten").innerHTML=l.map((r,i)=>{const w=wert(r.id),u=urteil(r.id),k=w.p+"/"+w.g;if(k!==vor){pl=i+1;vor=k}const kopf=V==="rangliste"&&u!==gr?`<h3 class="gruppe">${u}</h3>`:"";gr=u;return kopf+`<article class="k"><button class="auf" data-auf="${r.id}">${bild(r).replace("</span>",V==="rangliste"?`<b class="platz${w.p>0?"":" grau"}">${pl}</b></span>`:"</span>")}<span><h3>${r.name}</h3><small><strong>${r.ew} g Eiweiß</strong>, ${zeit(r)} Min., ${r.kost}<br>${r.tage>1?`Hält ${r.tage} Tage`:"Hält 1 Tag"}${r.frost?", einfrierbar":""}</small>${u?`<span class="bw ${w.p>0?"ja":w.p<0?"nein":""}">${ico(w.p<0?"schlecht":"gut")}${stimmen(r.id)}</span>`:""}</span></button><button class="herz" data-fav="${r.id}" aria-pressed="${!!S.fav[r.id]}" aria-label="${r.name} als Favorit">${ico("herz")}</button></article>`}).join("")}
 const steller=(id,n)=>`<span class="st"><button data-p="-1" data-id="${id}" aria-label="Weniger Portionen">−</button><output>${portion(n)}</output><button data-p="1" data-id="${id}" aria-label="Mehr Portionen">+</button></span>`;
+let W=null;
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),plus=(n,k)=>{const d=k?new Date(k+"T12:00"):new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return iso(d)},heut=()=>plus(0);
 const TG=["Mo","Di","Mi","Do","Fr","Sa","So"],TL=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
+const wtag=k=>(new Date(k+"T12:00").getDay()+6)%7,dat=k=>+k.slice(8)+"."+ +k.slice(5,7)+".",name=k=>k===heut()?"Heute":k===plus(1)?"Morgen":TL[wtag(k)],lang=k=>name(k)+", "+dat(k),fuer=k=>lang(k).replace(/^(Heute|Morgen)/,x=>x.toLowerCase()),reihe=n=>Array.from({length:n||S.tagz},(_,i)=>plus(i));
+const ordne=()=>{if(![3,5,7,14].includes(S.tagz))S.tagz=7;for(const k in S.plan){if(/^[0-6]$/.test(k)){const z=plus((+k-(new Date().getDay()+6)%7+7)%7);if(!S.plan[z])S.plan[z]=S.plan[k];delete S.plan[k]}else if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<heut())delete S.plan[k]}};
 let offen=null,op=5;
 function rezept(oben){const r=by[offen],f=op/5,d=$("dlg"),y=d.scrollTop,drin=S.cart[r.id];
  d.innerHTML=`<div class="kopf"><button data-zu>Zurück</button><div><h2 id="dT">${r.name}</h2><p>${r.ew} g Eiweiß pro Portion, ${zeit(r)} Minuten, ${r.kost}</p></div>${bild(r,1)}</div>
@@ -427,8 +434,8 @@ ${r.af?`<h3>Im Airfryer statt ${r.af[0]}</h3><div class="kam"><p><b>Kammer 1</b>
 <h3>Tipp</h3><p>${r.tipp}</p>
 <h3>Vorrat</h3><p>Rasch abkühlen und in den Kühlschrank stellen, dort hält es etwa ${r.tage} ${r.tage===1?"Tag":"Tage"}. ${r.zut.some(([k])=>k==="reis")&&r.tage>1?"Gekochten Reis schon am nächsten Tag aufbrauchen. ":""}${r.frost?`Einfrieren: ${r.frost}, bis zu 3 Monate.`:"Zum Einfrieren weniger geeignet."} Reste einmal gründlich erhitzen.</p>
 <h3>Habt ihr es gekocht?</h3><p class="meta" style="margin-bottom:9px">${S.note[r.id]?`${urteil(r.id)}: ${stimmen(r.id)}.`:"Noch nicht getestet."} Jeder am Tisch kann abstimmen, bei jedem Kochen neu.</p><div class="urteil"><button class="t" data-note="g">${ico("gut")}Gut</button><button class="t" data-note="s">${ico("schlecht")}Nicht gut</button></div>${S.note[r.id]?'<button data-note="" style="background:none;padding-inline:0;font-weight:500;text-decoration:underline">Letzte Bewertung zurücknehmen</button>':""}
-<h3>In den Wochenplan</h3><div class="tage">${TG.map((t,i)=>`<button class="t" data-tag="${i}" aria-pressed="${S.plan[i]===r.id}" aria-label="${TL[i]}">${t}</button>`).join("")}</div></div>
-<div class="leiste"><button class="pri" data-ein="${r.id}">${ico("liste")}${drin?(drin===op?"Zur Einkaufsliste":"Portionen auf der Liste ändern"):"Einkaufsliste erstellen"}</button></div>`;
+<h3>Für einen Tag einplanen</h3><div class="tage">${reihe(Math.max(7,S.tagz)).map(k=>`<button class="t" data-tag="${k}" aria-pressed="${S.plan[k]===r.id}" aria-label="${lang(k)}"><span>${TG[wtag(k)]}<small>${dat(k)}</small></span></button>`).join("")}</div></div>
+<div class="leiste">${W?`<button class="pri" data-setz="${W}">${ico("plan")}Für ${fuer(W)} einplanen</button>`:""}<button class="${W?"rand":"pri"}" data-ein="${r.id}">${ico("liste")}${drin?(drin===op?"Zur Einkaufsliste":"Portionen auf der Liste ändern"):"Einkaufsliste erstellen"}</button></div>`;
  if(!d.open)d.showModal();d.scrollTop=oben?0:y}
 function summe(){const m={};for(const id in S.cart)for(const[k,n]of by[id].zut)m[k]=(m[k]||0)+n*S.cart[id]/5;return m}
 const an=k=>(Z[k][4]!=="V")!==!!S.um[k],abc=(x,y)=>Z[x][1].localeCompare(Z[y][1],"de");
@@ -441,20 +448,23 @@ function liste(){const ids=Object.keys(S.cart),m=summe(),v=$("v-liste");menue();
 <div class="akt"><button class="pri" data-kopier>Liste kopieren</button><button data-leer>Liste leeren</button></div><textarea id="kopie" hidden readonly aria-label="Einkaufsliste als Text"></textarea>
 <div class="spalten"><div><h3 style="margin-bottom:9px">Gerichte</h3>${ids.map(id=>`<div class="g"><div class="z"><strong>${by[id].name}</strong>${steller(id,S.cart[id])}<button data-weg="${id}">Entfernen</button><a class="btn pri" href="${bring(id,S.cart[id])}" target="_blank" rel="noopener">In Bring! öffnen</a></div></div>`).join("")}<p class="meta">Bring! übernimmt immer das ganze Rezept. Was ihr schon habt, wählst du dort ab.</p></div>
 <div>${Object.entries(ABT).map(([a,t])=>{const k=Object.keys(m).filter(k=>Z[k][4]===a).sort(abc);return k.length?`<h3>${t}</h3>`+k.map(k=>`<label class="zz"><input type="checkbox" data-k="${k}" ${an(k)?"checked":""}><span>${nam(k,Math.ceil(m[k]))}</span><span>${menge(k,m[k],1)}</span></label>`).join(""):""}).join("")}</div></div>`}
-const frei=i=>{const u=new Set(Object.values(S.plan));let l=erlaubt().filter(r=>!u.has(r.id));const n=[S.plan[(i+6)%7],S.plan[(i+1)%7]].map(x=>by[x]?.art),b=l.filter(r=>!n.includes(r.art));return zufall(b.length?b:l).id};
-function plan(){const voll=Object.keys(S.plan).length;$("v-wochenplan").innerHTML=`<h2>Wochenplan</h2><p style="margin-top:6px">Lass dir Gerichte vorschlagen oder lege sie im Rezept selbst auf einen Tag.</p>
-<div class="akt"><button class="${voll===7?"":"pri"}" data-fuell ${voll===7?"disabled hidden":""}>${ico("misch")}Freie Tage füllen</button>${voll?`<button class="${voll===7?"pri":""}" data-planliste>${ico("liste")}Auf die Einkaufsliste</button><button data-planleer>Plan leeren</button>`:""}</div>
-${TG.map((t,i)=>{const r=by[S.plan[i]];return`<div class="tag${i===wt()?" jetzt":""}"><b title="${TL[i]}">${t}</b>${r?`<button class="n" data-auf="${r.id}">${r.name}<small>${zeit(r)} Min., ${r.ew} g Eiweiß</small></button>`:`<span class="meta">Noch frei</span>`}<div><button data-wuerfel="${i}" aria-label="${TL[i]}: ${r?"anderer Vorschlag":"Vorschlag"}">${ico("misch")}</button>${r?`<button data-tagweg="${i}" aria-label="${TL[i]} leeren">${ico("weg")}</button>`:""}</div></div>`}).join("")}`}
+const frei=k=>{const u=new Set(Object.values(S.plan));let l=erlaubt().filter(r=>!u.has(r.id));const n=[S.plan[plus(-1,k)],S.plan[plus(1,k)]].map(x=>by[x]?.art),b=l.filter(r=>!n.includes(r.art));return zufall(b.length?b:l.length?l:erlaubt()).id};
+function plan(){const t=reihe(),n=t.filter(k=>S.plan[k]).length,voll=n===t.length;$("v-wochenplan").innerHTML=`<h2>Vorausplanen</h2><p style="margin-top:6px">Wähle für jeden Tag selbst ein Gericht oder lass die App die freien Tage füllen.</p>
+<div class="wahl vier" role="group" aria-label="Zeitraum">${[[3,"3 Tage"],[5,"5 Tage"],[7,"1 Woche"],[14,"2 Wochen"]].map(([v,x])=>`<button data-tagz="${v}" aria-pressed="${S.tagz===v}">${x}</button>`).join("")}</div>
+<div class="akt">${voll?"":`<button class="pri" data-fuell>${ico("misch")}Freie Tage füllen</button>`}${n?`<button class="${voll?"pri":""}" data-planliste>${ico("liste")}${n===1?"1 Gericht":n+" Gerichte"} auf die Einkaufsliste</button><button data-planleer>Leeren</button>`:""}</div>
+${t.map(k=>{const r=by[S.plan[k]];return`<div class="tag${k===heut()?" jetzt":""}"><b>${TG[wtag(k)]}<small>${dat(k)}</small></b>${r?`<button class="n" data-auf="${r.id}">${r.name}<small>${zeit(r)} Min., ${r.ew} g Eiweiß</small></button>`:`<button class="n frei" data-waehl="${k}">Gericht wählen</button>`}<div>${r?`<button data-waehl="${k}" aria-label="${lang(k)}: anderes Gericht wählen">${ico("buch")}</button>`:""}<button data-wuerfel="${k}" aria-label="${lang(k)}: ${r?"anderer Vorschlag":"Vorschlag"}">${ico("misch")}</button>${r?`<button data-tagweg="${k}" aria-label="${lang(k)} leeren">${ico("weg")}</button>`:""}</div></div>`}).join("")}`}
+function vorschau(){const t=reihe(),n=t.filter(k=>S.plan[k]).length;$("vor").innerHTML=`<div class="zeile"><h2>Die nächsten Tage</h2><button data-go="wochenplan">${n?"Plan ansehen":"Planen"}${ico("pfeil")}</button></div><div class="kach vork">${t.map(k=>{const r=by[S.plan[k]];return r?`<button data-auf="${r.id}">${bild(r)}<span><b>${lang(k)}</b>${r.name}</span></button>`:`<button class="leer" data-waehl="${k}"><i>+</i><span><b>${lang(k)}</b>Gericht wählen</span></button>`}).join("")}</div>${n?"":`<button class="rand" data-fuell style="width:100%;border-radius:99px;margin-top:4px">${ico("misch")}${S.tagz===7?"Ganze Woche":S.tagz===14?"Zwei Wochen":S.tagz+" Tage"} vorschlagen lassen</button>`}`}
 function profil(){$("einst").innerHTML=`<div class="g"><div class="z"><strong>Portionen, mit denen Rezepte öffnen</strong>${steller("std",S.port)}</div></div>
 <div class="g"><strong>Zubereitung</strong><div class="wahl" style="margin:9px 0 0"><button data-ptm="1" aria-pressed="${S.tm}">Thermomix TM5</button><button data-ptm="" aria-pressed="${!S.tm}">Ohne Thermomix</button></div></div>
 <div class="g"><strong>Fischgerichte vorschlagen</strong><div class="wahl" style="margin:9px 0 0"><button data-pf="" aria-pressed="${!S.fischweg}">Ja</button><button data-pf="1" aria-pressed="${S.fischweg}">Nein</button></div></div>
 <div class="g"><strong>Bewertungen und Favoriten sichern</strong><p class="meta" style="margin:4px 0 9px">Kopiere die Sicherung und bewahre sie als Notiz auf. Auf einem anderen Gerät fügst du sie hier ein, sie ersetzt dort den bisherigen Stand.</p><textarea id="sich" rows="3" aria-label="Sicherung" placeholder="Sicherung hier einfügen"></textarea><div class="akt" id="sichk" style="margin:9px 0 0"><button data-sichern>Sicherung kopieren</button><button data-laden>Einspielen</button></div></div>`}
 function menue(){const n=Object.keys(S.cart).length,m=(l,k,b)=>l.map(([v,t,i])=>`<button class="${k}" data-go="${v}"${V===v||(V==="rangliste"&&v==="favoriten")?' aria-current="page"':""}>${ico(i)}<span>${t}</span>${b&&v==="liste"&&n?`<b>${n}</b>`:""}</button>`).join("");
  $("tabs").innerHTML=m([["start","Heute","besteck"],["rezepte","Gerichte","buch"],["liste","Liste","liste"],["favoriten","Favoriten","herz"]],"t",1);
- $("unten").innerHTML=m([["start","Start","haus"],["rezepte","Rezepte","besteck"],["liste","Einkaufsliste","liste"],["wochenplan","Wochenplan","plan"],["profil","Profil","person"]],"")}
+ $("unten").innerHTML=m([["start","Start","haus"],["rezepte","Rezepte","besteck"],["liste","Einkaufsliste","liste"],["wochenplan","Planen","plan"],["profil","Profil","person"]],"")}
+const neuplan=()=>{if(V==="wochenplan")plan();if(V==="start"){held();vorschau()}},wahlb=()=>{$("wahlb").hidden=!W;$("wahlb").innerHTML=W?`<span>Gericht wählen für <b>${fuer(W)}</b></span><button data-wahlweg>Abbrechen</button>`:""};
 const VS=["start","rezepte","favoriten","rangliste","liste","wochenplan","profil"];
-function zeig(){const h=location.hash.slice(1);V=VS.includes(h)?h:"start";for(const v of VS)if(v!=="favoriten"&&v!=="rangliste")$("v-"+v).hidden=v!==(V==="favoriten"||V==="rangliste"?"rezepte":V);
- menue();({start:()=>{held();kacheln();felder()},rezepte:()=>{kacheln();felder();karten()},favoriten:karten,rangliste:karten,liste,wochenplan:plan,profil})[V]();scrollTo(0,0)}
+let T="";function zeig(){W=null;wahlb();T=heut();ordne();const h=location.hash.slice(1);V=VS.includes(h)?h:"start";for(const v of VS)if(v!=="favoriten"&&v!=="rangliste")$("v-"+v).hidden=v!==(V==="favoriten"||V==="rangliste"?"rezepte":V);
+ menue();({start:()=>{held();vorschau();kacheln();felder()},rezepte:()=>{kacheln();felder();karten()},favoriten:karten,rangliste:karten,liste,wochenplan:plan,profil})[V]();scrollTo(0,0)}
 const go=v=>{if(location.hash==="#"+v||(v==="start"&&!location.hash))zeig();else{location.hash=v;zeig()}};
 const leer=()=>{S.such=S.art=S.zub=S.ew="";S.chips={}};
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,im=k=>k in d;
@@ -474,18 +484,22 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  else if(d.chip){const c=d.chip,war=V,w=war==="start"||!S.chips[c];if(war==="start")leer();S.chips[c]=w;if(w&&c==="fisch")S.chips.vegan=S.chips.veggie=false;if(w&&(c==="vegan"||c==="veggie"))S.chips.fisch=false;save();if(war==="start"&&w)go("rezepte");else{const p=b.parentNode,x=p.scrollLeft;kacheln();p.scrollLeft=x;p.querySelector(`[data-chip="${c}"]`).focus({preventScroll:true});if(war!=="start")karten()}}
  else if(d.p){const g=n=>Math.min(30,Math.max(1,n+ +d.p)),s=`[data-p="${d.p}"][data-id="${d.id}"]`;if(d.id==="std"){S.port=g(S.port);save();profil();$("einst").querySelector(s).focus()}else if(d.id){S.cart[d.id]=g(S.cart[d.id]);save();liste();$("v-liste").querySelector(s)?.focus()}else{op=g(op);rezept();$("dlg").querySelector(s)?.focus()}}
  else if(im("note")){const n=S.note[offen]||"";d.note?S.note[offen]=(n+d.note).slice(-200):n.length>1?S.note[offen]=n.slice(0,-1):delete S.note[offen];save();rezept();$("dlg").querySelector(`[data-note="${d.note||"g"}"]`).focus({preventScroll:true});toast(d.note?`Gespeichert: ${stimmen(offen)}`:"Bewertung zurückgenommen");if(["rezepte","favoriten","rangliste"].includes(V))karten();if(V==="start")held()}
- else if(im("sichern")){const t=JSON.stringify({mittagstisch:1,fav:S.fav,note:S.note,plan:S.plan,cart:S.cart,um:S.um,port:S.port,tm:S.tm,fischweg:S.fischweg});$("sich").value=t;try{await navigator.clipboard.writeText(t);toast("Sicherung kopiert")}catch{$("sich").focus();$("sich").select();toast("Text markiert, jetzt kopieren")}}
+ else if(im("sichern")){const t=JSON.stringify({mittagstisch:1,fav:S.fav,note:S.note,plan:S.plan,tagz:S.tagz,cart:S.cart,um:S.um,port:S.port,tm:S.tm,fischweg:S.fischweg});$("sich").value=t;try{await navigator.clipboard.writeText(t);toast("Sicherung kopiert")}catch{$("sich").focus();$("sich").select();toast("Text markiert, jetzt kopieren")}}
  else if(im("laden")){let n;try{n=JSON.parse($("sich").value);if(!n||!n.mittagstisch)throw 0}catch{return toast("Das ist keine gültige Sicherung.")}
   const alt=JSON.stringify(S),nur=(o,ok)=>Object.fromEntries(Object.entries(o&&typeof o==="object"?o:{}).filter(([k,v])=>ok(k,v))),za=v=>Number.isInteger(v)&&v>=1&&v<=30;
-  S.fav=nur(n.fav,k=>by[k]);S.note=nur(n.note,(k,v)=>by[k]&&/^[gs]{1,200}$/.test(v));S.plan=nur(n.plan,(k,v)=>/^[0-6]$/.test(k)&&by[v]);S.cart=nur(n.cart,(k,v)=>by[k]&&za(v));S.um=nur(n.um,k=>Z[k]);if(za(n.port))S.port=n.port;S.tm=n.tm!==false;S.fischweg=!!n.fischweg;save();menue();profil();
+  S.fav=nur(n.fav,k=>by[k]);S.note=nur(n.note,(k,v)=>by[k]&&/^[gs]{1,200}$/.test(v));S.plan=nur(n.plan,(k,v)=>/^([0-6]|\d{4}-\d\d-\d\d)$/.test(k)&&by[v]);if(n.tagz)S.tagz=n.tagz;ordne();S.cart=nur(n.cart,(k,v)=>by[k]&&za(v));S.um=nur(n.um,k=>Z[k]);if(za(n.port))S.port=n.port;S.tm=n.tm!==false;S.fischweg=!!n.fischweg;save();menue();profil();
   const z=document.createElement("button");z.textContent="Rückgängig";z.onclick=()=>{Object.assign(S,JSON.parse(alt));save();menue();profil();toast("Alter Stand ist zurück")};$("sichk").append(z);toast(`Eingespielt: ${Object.keys(S.note).length} Bewertungen, ${Object.keys(S.fav).length} Favoriten`)}
  else if(d.ein){S.cart[d.ein]=op;save();$("dlg").close();go("liste")}
- else if(d.tag){const i=d.tag;if(S.plan[i]===offen)delete S.plan[i];else{const alt=by[S.plan[i]];S.plan[i]=offen;toast(alt?`${TL[i]}: ersetzt ${alt.name}`:`Für ${TL[i]} eingeplant`)}if(+i===wt()&&S.heute)delete S.heute.neu;save();rezept();$("dlg").querySelector(`[data-tag="${i}"]`).focus({preventScroll:true});if(V==="wochenplan")plan();if(V==="start")held()}
- else if(im("fuell")){for(let i=0;i<7;i++)if(!S.plan[i])S.plan[i]=frei(i);if(S.heute)delete S.heute.neu;save();plan()}
- else if(d.wuerfel){const i=+d.wuerfel;S.plan[i]=frei(i);save();plan();$("v-wochenplan").querySelector(`[data-wuerfel="${i}"]`).focus()}
+ else if(d.tag){const k=d.tag;if(S.plan[k]===offen)delete S.plan[k];else{const alt=by[S.plan[k]];S.plan[k]=offen;toast(alt?`${lang(k)}: ersetzt ${alt.name}`:`Eingeplant für ${fuer(k)}`)}if(k===heut()&&S.heute)delete S.heute.neu;save();rezept();$("dlg").querySelector(`[data-tag="${k}"]`).focus({preventScroll:true});neuplan()}
+ else if(d.setz){S.plan[d.setz]=offen;if(d.setz===heut()&&S.heute)delete S.heute.neu;save();toast(`Eingeplant für ${fuer(d.setz)}`);$("dlg").close();go("wochenplan")}
+ else if(d.waehl){go("rezepte");W=d.waehl;wahlb();karten()}
+ else if(im("wahlweg"))go("wochenplan");
+ else if(d.tagz){S.tagz=+d.tagz;save();plan();$("v-wochenplan").querySelector(`[data-tagz="${d.tagz}"]`).focus()}
+ else if(im("fuell")){for(const k of reihe())if(!S.plan[k])S.plan[k]=frei(k);if(S.heute)delete S.heute.neu;save();go("wochenplan")}
+ else if(d.wuerfel){const k=d.wuerfel;S.plan[k]=frei(k);save();plan();$("v-wochenplan").querySelector(`[data-wuerfel="${k}"]`).focus()}
  else if(d.tagweg){delete S.plan[d.tagweg];save();plan()}
- else if(im("planleer")){const alt=S.plan;S.plan={};save();plan();rueck($("v-wochenplan"),()=>{S.plan=alt;save();plan()})}
- else if(im("planliste")){const n={};for(const id of Object.values(S.plan))n[id]=(n[id]||0)+S.port;Object.assign(S.cart,n);save();go("liste");toast(`${Object.keys(n).length} Gerichte für je ${portion(S.port)} übernommen`)}
+ else if(im("planleer")){const alt={...S.plan};for(const k of reihe())delete S.plan[k];save();plan();rueck($("v-wochenplan"),()=>{S.plan=alt;save();plan()})}
+ else if(im("planliste")){const n={};for(const id of reihe().map(k=>S.plan[k]).filter(Boolean))n[id]=(n[id]||0)+S.port;Object.assign(S.cart,n);save();go("liste");toast(`${Object.keys(n).length} Gerichte für je ${portion(S.port)} übernommen`)}
  else if(d.weg){delete S.cart[d.weg];if(!Object.keys(S.cart).length)S.um={};save();liste()}
  else if(im("leer")){const alt=[S.cart,S.um];S.cart={};S.um={};save();liste();rueck($("v-liste"),()=>{[S.cart,S.um]=alt;save();liste()})}
  else if(im("kopier")){const t=text();if(!t)return toast("Es ist nichts ausgewählt.");try{await navigator.clipboard.writeText(t);toast("Liste kopiert")}catch{const x=$("kopie");x.hidden=false;x.value=t;x.focus();x.select();toast("Text markiert, jetzt kopieren")}}});
@@ -495,6 +509,6 @@ $("such0").addEventListener("change",e=>{const q=e.target.value;if(q.trim()){lee
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 $("art").innerHTML='<option value="">Alle Arten</option>'+[...new Set(REZEPTE.map(r=>r.art))].map(a=>`<option>${a}</option>`).join("");
 $("such").oninput=e=>{S.such=e.target.value;save();karten()};$("art").onchange=e=>{S.art=e.target.value;save();karten()};$("sort").onchange=e=>{S.sort=e.target.value;save();karten()};
-addEventListener("hashchange",zeig);zeig();
+addEventListener("hashchange",()=>{if(VS.includes(location.hash.slice(1))?location.hash.slice(1)!==V:V!=="start")zeig()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&T!==heut()&&!$("dlg").open)zeig()});zeig();
 }
 </script></body></html>

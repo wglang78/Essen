@@ -1,6 +1,6 @@
 # Mittagstisch
 
-Private Rezeptsammlung: 93 eiweißreiche Mittagsgerichte für 5 Personen, mit Anleitung für Thermomix TM5 und Zweikammer-Airfryer, Einkaufsliste und Bring!-Import.
+Private Rezeptsammlung: 94 eiweißreiche Mittagsgerichte für 5 Personen, mit Anleitung für Thermomix TM5 und Zweikammer-Airfryer, Einkaufsliste und Bring!-Import.
 
 - App: https://wglang78.github.io/Essen/
 - Texte und Grafiken sind eigens erstellt, mit Unterstützung einer KI. Keine Google Fonts, keine Cookies, keine Statistik.
